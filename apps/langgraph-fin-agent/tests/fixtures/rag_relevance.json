@@ -1,0 +1,14 @@
+{
+  "documents": [
+    {"id": "cash", "text": "Treasury cash reserves fund operations and supplier payments."},
+    {"id": "covenant", "text": "The ZXQ covenant limits borrowing. Debt refinancing is a risk."},
+    {"id": "revenue", "text": "Sales growth reflects expansion. Revenue increased in this synthetic fixture."},
+    {"id": "legal", "text": "A lawsuit creates litigation risk and uncertain legal costs."}
+  ],
+  "queries": [
+    {"query": "liquidity", "relevant": "cash"},
+    {"query": "ZXQ covenant", "relevant": "covenant"},
+    {"query": "sales growth", "relevant": "revenue"},
+    {"query": "litigation", "relevant": "legal"}
+  ]
+}

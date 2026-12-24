@@ -1,0 +1,50 @@
+name: AgentTrade foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/agenttrade-ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.30"
+          python-version: "3.12"
+      - run: uv sync --locked --all-extras
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync ruff format --check src tests
+      - run: uv run --no-sync pytest -q -p no:cacheprovider
+      - run: uv run --no-sync python -m agenttrade_ai
+
+  original-langgraph:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/langgraph-fin-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.30"
+          python-version: "3.12"
+      - run: uv sync --locked --all-extras
+      - run: uv run --no-sync ruff check langgraph_fin_agent tests
+      - run: uv run --no-sync ruff format --check langgraph_fin_agent tests
+      - run: uv run --no-sync pytest -q -p no:cacheprovider
+      - run: uv run --no-sync python -m langgraph_fin_agent.main --help
+      - run: uv run --no-sync python -m langgraph_fin_agent.main --mock --query "DEMO income and web"
+      - run: uv run --no-sync python -m langgraph_fin_agent.trading --help
+      - run: uv run --no-sync python -m langgraph_fin_agent.main --mock --symbol DEMO --query "Build a DEMO strategy with technical analysis and news"
+      - run: uv run --no-sync python -m langgraph_fin_agent.proposal_review --help
+      - run: uv run --no-sync python -m langgraph_fin_agent.rag --index data/ci-documents demo
+      - run: uv run --no-sync python -m langgraph_fin_agent.main --mock --rag-index data/ci-documents --symbol DEMO --query "What do the documents say about cash reserves?"
