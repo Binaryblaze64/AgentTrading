@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+memory = ["langgraph-checkpoint-sqlite>=3.2,<4"]
 rag = ["qdrant-client>=1.21,<2", "pypdf>=7.4,<8"]
 paper = ["alpaca-py>=0.43,<1"]
 telemetry = ["relari-otel==0.0.1", "openinference-instrumentation-langchain==0.1.35"]

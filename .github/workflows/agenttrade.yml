@@ -48,3 +48,6 @@ jobs:
       - run: uv run --no-sync python -m langgraph_fin_agent.proposal_review --help
       - run: uv run --no-sync python -m langgraph_fin_agent.rag --index data/ci-documents demo
       - run: uv run --no-sync python -m langgraph_fin_agent.main --mock --rag-index data/ci-documents --symbol DEMO --query "What do the documents say about cash reserves?"
+      - run: uv run --no-sync python -m langgraph_fin_agent.main --mock --memory-dir data/ci-memory --memory-account demo --session ci-session --query "DEMO profile"
+      - run: uv run --no-sync python -m langgraph_fin_agent.main --mock --memory-dir data/ci-memory --memory-account demo --session ci-session --query "Recall past research"
+      - run: uv run --no-sync python -m langgraph_fin_agent.memory --help

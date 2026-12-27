@@ -6,6 +6,7 @@ import json
 import time
 from typing import Literal
 from uuid import uuid4
+from datetime import timedelta
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
@@ -35,6 +36,7 @@ from .providers.market import AlpacaResearchProvider, MockMarketResearchProvider
 from .trading.models import utcnow
 from .rag.models import RetrievalFilters
 from .rag.retrieval import ConfiguredRetriever, rag_node
+from .memory.graph import memory_node
 
 MEMBERS = [
     "Financial_Data_Agent",
@@ -44,6 +46,9 @@ MEMBERS = [
     "Analysis_Batch",
     "Strategy_Agent",
     "Financial_RAG_Agent",
+    "Memory_Recall_Agent",
+    "Reflection_Agent",
+    "Portfolio_History_Agent",
     "Output_Summarizing_Agent",
 ]
 OPTIONS = ("FINISH",) + tuple(MEMBERS)
@@ -63,6 +68,9 @@ class RouteResponse(BaseModel):
         "Analysis_Batch",
         "Strategy_Agent",
         "Financial_RAG_Agent",
+        "Memory_Recall_Agent",
+        "Reflection_Agent",
+        "Portfolio_History_Agent",
     ]
     tasks: tuple[Literal["technical", "news"], ...] = ()
 
@@ -97,11 +105,17 @@ def begin_turn(state, settings):
     errors = []
     scope = None
     filters = RetrievalFilters()
+    memory_episode = None
     try:
         if not state["messages"] or not isinstance(state["messages"][-1], HumanMessage):
             raise ValueError()
         request = ResearchRequest(query=state["messages"][-1].content)
         query = request.query
+        memory_episode = state["messages"][-1].additional_kwargs.get("memory_episode")
+        if memory_episode is not None and (
+            not isinstance(memory_episode, str) or not 1 <= len(memory_episode) <= 128
+        ):
+            raise ValueError("Invalid episode reference")
         supplied_scope = state["messages"][-1].additional_kwargs.get("analysis_scope")
         if supplied_scope is not None:
             scope = AnalysisScope.model_validate(supplied_scope)
@@ -121,6 +135,9 @@ def begin_turn(state, settings):
         "query": query,
         "run_id": str(uuid4()),
         "deadline": time.monotonic() + settings.run_timeout,
+        "deadline_at": utcnow() + timedelta(seconds=settings.run_timeout),
+        "memory_episode": memory_episode,
+        "run_settings": settings.model_dump(mode="json"),
         "steps": 0,
         "evidence": {},
         "errors": errors,
@@ -310,6 +327,13 @@ async def output_summarizing_node(state, model, settings):
         )
     if errors:
         limitations.append("Research is incomplete; review the structured errors.")
+    if any(
+        e.kind in ("historical-episode", "historical-reflection", "portfolio-history")
+        for e in evidence.values()
+    ):
+        limitations.append(
+            "Memory is historical context, not current market evidence or trading authorization. Account changes are not strategy returns."
+        )
     if state.get("proposal_status") in ("accepted", "rejected"):
         limitations.append(
             "Strategy review: "
@@ -353,6 +377,7 @@ def build_workflow(
     web_reader=None,
     market_provider=None,
     retriever=None,
+    memory_repository=None,
 ) -> StateGraph:
     """Keep original delegation edges; inject retrieval without changing tool capabilities."""
     settings = settings or Settings.from_env()
@@ -395,6 +420,22 @@ def build_workflow(
     )
     workflow.add_node("Financial_Data_Agent", financial_data_node)
     workflow.add_node("Web_Research_Agent", web_research_node)
+    for node, kind in (
+        ("Memory_Recall_Agent", "recall"),
+        ("Reflection_Agent", "reflect"),
+        ("Portfolio_History_Agent", "portfolio"),
+    ):
+        workflow.add_node(
+            node,
+            functools.partial(
+                memory_node,
+                repository=memory_repository,
+                model=model,
+                settings=settings,
+                kind=kind,
+            ),
+        )
+        workflow.add_edge(node, "Supervisor_Agent")
     workflow.add_node(
         "Financial_RAG_Agent",
         functools.partial(
@@ -452,6 +493,9 @@ def build_workflow(
         "Analysis_Batch": "Analysis_Batch",
         "Strategy_Agent": "Strategy_Agent",
         "Financial_RAG_Agent": "Financial_RAG_Agent",
+        "Memory_Recall_Agent": "Memory_Recall_Agent",
+        "Reflection_Agent": "Reflection_Agent",
+        "Portfolio_History_Agent": "Portfolio_History_Agent",
     }
     workflow.add_conditional_edges(
         "Supervisor_Agent", lambda state: state["next"], conditional_map
@@ -472,6 +516,7 @@ def build_app(
     web_reader=None,
     market_provider=None,
     retriever=None,
+    memory_repository=None,
 ):
     """Fresh in-memory checkpointer per app; caller owns session IDs and serialization."""
     load_dotenv()
@@ -485,6 +530,7 @@ def build_app(
         web_reader=web_reader,
         market_provider=market_provider,
         retriever=retriever,
+        memory_repository=memory_repository,
     )
     return workflow.compile(checkpointer=InMemorySaver()).with_config(
         recursion_limit=2 * settings.max_routes + 2 * (settings.max_revisions + 1) + 5

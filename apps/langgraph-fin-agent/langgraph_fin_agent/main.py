@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import sys
 import json
+import getpass
 from typing import Any
 
 from langchain_core.messages import HumanMessage
@@ -23,7 +24,7 @@ def init_telemetry():
     return Relari
 
 
-def configured_app(mock=False, rag_index=None, rag_embedding=None):
+def configured_settings(mock=False, rag_index=None, rag_embedding=None):
     """Explicit demo mode makes both model and data access offline."""
     load_dotenv()
     settings = Settings.from_env()
@@ -39,16 +40,28 @@ def configured_app(mock=False, rag_index=None, rag_embedding=None):
         settings = settings.model_copy(update={"rag_index": str(rag_index)})
     if rag_embedding:
         settings = settings.model_copy(update={"rag_embedding": rag_embedding})
+    return settings
+
+
+def configured_app(mock=False, rag_index=None, rag_embedding=None):
+    settings = configured_settings(mock, rag_index, rag_embedding)
     return build_app(settings=settings, web_reader=MockWebReader() if mock else None)
 
 
-async def execute_query(app, query, config, symbol=None, retrieval_filters=None):
+async def execute_query(
+    app, query, config, symbol=None, retrieval_filters=None, memory_episode=None
+):
     """Render observable research output and safe error codes, never worker reasoning."""
     scope = {"analysis_scope": {"symbol": symbol}} if symbol is not None else {}
     if retrieval_filters is not None:
         scope["retrieval_filters"] = retrieval_filters
+    if memory_episode is not None:
+        scope["memory_episode"] = memory_episode
     result = await app.ainvoke(
-        {"messages": [HumanMessage(content=query, additional_kwargs=scope)]}, config
+        {"messages": [HumanMessage(content=query, additional_kwargs=scope)]}
+        if query is not None
+        else None,
+        config,
     )
     print(result["messages"][-1].content)
     print("Status:", result["status"])
@@ -62,6 +75,38 @@ async def execute_query(app, query, config, symbol=None, retrieval_filters=None)
     for error in result["errors"]:
         print(f"{error.stage}: {error.code}")
     return result
+
+
+async def execute_cli_query(args, retrieval_filters):
+    config = {"configurable": {"thread_id": args.session or str(uuid4())}}
+    options = {
+        "symbol": args.symbol,
+        "retrieval_filters": retrieval_filters,
+        "memory_episode": args.memory_episode,
+    }
+    if args.memory_dir:
+        from .memory.models import MemoryScope
+        from .memory.repository import MemoryRepository
+        from .memory.runtime import open_session
+
+        repo = MemoryRepository(
+            args.memory_dir,
+            MemoryScope(owner=args.memory_owner, account=args.memory_account),
+        )
+        settings = configured_settings(args.mock, args.rag_index, args.rag_embedding)
+        async with open_session(
+            repo, settings, web_reader=MockWebReader() if args.mock else None
+        ) as app:
+            result = await execute_query(app, args.query, config, **options)
+        print("Session:", config["configurable"]["thread_id"])
+        print("Research run:", result["run_id"])
+        return result
+    return await execute_query(
+        configured_app(args.mock, args.rag_index, args.rag_embedding),
+        args.query,
+        config,
+        **options,
+    )
 
 
 async def main_interactive(telemetry=False, mock=False):
@@ -124,6 +169,23 @@ def main():
         "--telemetry", action="store_true", help="Enable optional Relari tracing"
     )
     parser.add_argument("--query", help="Run one research question")
+    parser.add_argument(
+        "--memory-dir",
+        type=Path,
+        help="Opt into scoped persistent checkpoints and historical memory",
+    )
+    parser.add_argument("--memory-owner", default=getpass.getuser())
+    parser.add_argument("--memory-account", help="Stable local account scope label")
+    parser.add_argument("--session", help="Persistent conversation/session ID")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Explicitly resume a saved research session",
+    )
+    parser.add_argument(
+        "--memory-episode",
+        help="Specific historical research run for recall/reflection",
+    )
     parser.add_argument("--rag-index", type=Path, help="Existing local document corpus")
     parser.add_argument(
         "--rag-embedding",
@@ -145,10 +207,24 @@ def main():
         "--mock", action="store_true", help="Synthetic offline demonstration"
     )
     args = parser.parse_args()
+    if args.memory_dir and not args.memory_account:
+        parser.error("--memory-dir requires --memory-account")
+    if (
+        args.memory_account or args.session or args.resume or args.memory_episode
+    ) and not args.memory_dir:
+        parser.error("Memory options require --memory-dir")
+    if args.memory_dir and args.query is None and not args.resume:
+        parser.error("Persistent memory requires --query or --resume")
+    if args.resume and (not args.session or args.query is not None):
+        parser.error("--resume requires --session and cannot include a new query")
+    if args.resume and (args.memory_episode or args.retrieval_filters):
+        parser.error("--resume cannot replace saved episode or retrieval filters")
     retrieval_filters = None
     if (
-        args.rag_index or args.rag_embedding or args.retrieval_filters
-    ) and args.query is None:
+        (args.rag_index or args.rag_embedding or args.retrieval_filters)
+        and args.query is None
+        and not args.resume
+    ):
         parser.error("Document retrieval options require --query")
     if args.mock and args.rag_embedding == "openai":
         parser.error("--mock cannot enable external embeddings")
@@ -164,8 +240,10 @@ def main():
         except (ValueError, OSError):
             parser.error("Invalid retrieval filters file")
 
-    if (args.symbol or args.proposal_out) and args.query is None:
-        parser.error("--symbol and --proposal-out require --query")
+    if args.symbol and args.query is None:
+        parser.error("--symbol requires --query")
+    if args.proposal_out and args.query is None and not args.resume:
+        parser.error("--proposal-out requires --query or --resume")
     if args.symbol:
         from .agents.contracts import AnalysisScope
 
@@ -180,7 +258,7 @@ def main():
         parser.error(
             "--telemetry is an interactive-mode flag; --eval manages its own tracing"
         )
-    if sum([args.interactive, args.eval, args.query is not None]) > 1:
+    if sum([args.interactive, args.eval, args.query is not None, args.resume]) > 1:
         print("Error: Choose only one of interactive, eval or query")
         sys.exit(1)
     elif args.interactive:
@@ -191,18 +269,11 @@ def main():
                 "--mock is for interactive/query; use regression tests for offline evaluation"
             )
         asyncio.run(main_eval())
-    elif args.query is not None:
-        result = asyncio.run(
-            execute_query(
-                configured_app(args.mock, args.rag_index, args.rag_embedding),
-                args.query,
-                {"configurable": {"thread_id": str(uuid4())}},
-                symbol=args.symbol,
-                retrieval_filters=retrieval_filters,
-            )
-        )
+    elif args.query is not None or args.resume:
+        result = asyncio.run(execute_cli_query(args, retrieval_filters))
         if args.proposal_out:
             artifact = {
+                "research_run_id": result["run_id"],
                 "status": result["proposal_status"],
                 "proposal": result["proposal"].model_dump(mode="json")
                 if result["proposal"]

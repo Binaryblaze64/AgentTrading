@@ -1,5 +1,13 @@
 # AgentTrade AI: modernized Relari LangGraph financial assistant
 
+## Phase 5: persistent memory and advisory reflections
+
+Opt into scoped SQLite research checkpoints and historical episodes with `--memory-dir data/memory --memory-account demo --session learning-1`. The dynamic supervisor can recall past research, reflect on recorded outcomes and read captured portfolio history. Trading approval/execution remains exclusively in the unchanged Phase 2 service.
+
+Example: `uv run --no-sync python -m langgraph_fin_agent.main --mock --memory-dir data/memory --memory-account demo --session learning-1 --query "DEMO profile"`. Run again with `--query "Recall past research"`, or explicitly recover an unfinished session with `--resume` instead of --query.
+
+See [the memory/reflection guide](../../docs/MEMORY_AND_REFLECTION.md) for installation, scope/account binding, resume rules, ledger observations, portfolio capture, reflection limits and trust boundaries. Earlier sections describe preceding deliveries.
+
 ## Phase 4: document ingestion and hybrid retrieval
 
 The dynamic supervisor now has a read-only Financial_RAG_Agent with local document ingestion, metadata/version filters, BM25 and Qdrant dense search, explicit RRF, bounded query rewriting and exact chunk citations. Existing tools, strategy/critic rules and trading safeguards remain preserved.

@@ -1,5 +1,11 @@
 # Proposed AgentTrade AI system design
 
+## Phase 5 delivery update
+
+Persistence has three responsibilities: resumable research checkpoints, immutable historical memory, and the existing authoritative trading ledger. History never grants trading authority. Owner/account namespaces are trusted local labels, not authentication; observed broker identity/backend and ledger path become fixed bindings. Portfolio captures are explicit operator reads, while graph history workers only read stored captures.
+
+Completed research archives preserve evidence and proposal/review context. Outcome observation reads the existing ledger without submitting or reconciling orders. Reflections use bounded attempts and time, require valid source references, and deduplicate identical observed context. Account changes preserve unknown P&L as null and are not attributed to a strategy. Historical evidence cannot replace fresh fundamentals or execution checks. Details and limits: [Phase 5 guide](MEMORY_AND_REFLECTION.md).
+
 ## Phase 4 delivery update
 
 Implemented a local document pipeline alongside existing research: explicit UTF-8 text/Markdown/HTML or text-PDF ingestion, extracted metadata hints, operator-verified publication/version metadata, page-preserving character chunks, dense embeddings and persistent indexing. SQLite owns immutable document versions/pages/chunks; Qdrant local mode stores cosine vectors. Publishing commits only after vector upsert; searches admit only committed eligible chunk IDs and reject missing canonical vectors.

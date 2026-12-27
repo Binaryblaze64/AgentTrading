@@ -1,5 +1,11 @@
 # Incremental implementation plan
 
+## Phase 5 delivery update
+
+Approved Phase 5 scope is complete: persistent research sessions, immutable scoped episodes, read-only outcome linkage, captured portfolio history, deterministic account-change summaries and bounded advisory reflections. Dynamic routing, all existing tools and Phase 2 safeguards are preserved. Phase 6 has not started; no commit or push.
+
+Acceptance: 302 application tests pass, including 39 new Phase 5 cases and all 263 previous tests; 19 reference-app tests pass. Tests cover restart/resume, absolute deadlines, scope isolation, concurrent leases, archival recovery, immutable records, outcome bindings, unknown P&L, bounded reflections and unchanged trading authority. A multi-process mock CLI smoke exercised persistence, recall, resume, reflection and capture. See [Phase 5 runbook](MEMORY_AND_REFLECTION.md). Earlier entries below are historical.
+
 ## Phase 4 delivery update
 
 Approved Phase 4 scope is complete: document ingestion, configurable chunking/metadata, persistent hybrid sparse/dense retrieval, explicit RRF, traceable citations, caller-owned metadata/cutoff filters and bounded query rewriting. Qdrant local mode follows the preferred vector-store direction; SQLite owns canonical versions. Dynamic supervisor routing, all previous tools and trading safeguards are preserved. Optional cross-encoder reranking and remote deployment are not included in this scope.

@@ -1,5 +1,13 @@
 # Phase 1A migration plan
 
+## Phase 5 delivery update
+
+Phase 5 was implemented after a clean baseline and a byte-verified backup of 92 allowlisted files at `.migration-backups/phase5-20261227-120104.zip`. Persistence is opt-in: ordinary queries and interactive/evaluation modes retain their prior in-memory behavior. Install the memory extra (or all extras), then select a memory directory, account namespace and session explicitly.
+
+Added eight memory modules and two test modules; extended supervisor/state/config/mock/CLI integration without changing trading, specialist or retrieval implementations. The only dependency additions are the optional SQLite checkpoint adapter and its two dependencies. Final preservation checks found 51 protected files byte-identical to the backup and 16 legacy/license files unchanged from HEAD after line-ending normalization.
+
+Existing trading and RAG stores require no migration. New memory stores use schema version 1 and reject unsupported versions. No automatic retention, destructive reset or remote authentication was added. See [operating and recovery instructions](MEMORY_AND_REFLECTION.md). No commit or push; Phase 6 remains unstarted.
+
 ## Phase 4 delivery update
 
 Phase 4 extends the original package in place. The byte-verified pre-change archive `.migration-backups/phase4-20261224-112431.zip` preserves 79 allowlisted files. Baseline 208-test suite passed before changes. Existing uncommitted work and earlier archives remain intact; no commit/push/reset/source deletion occurred.

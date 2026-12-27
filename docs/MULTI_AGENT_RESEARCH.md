@@ -91,7 +91,7 @@ Each review retains its exact draft. Revision feedback is supplied to the next s
 | `AGENTTRADE_MAX_NEWS_AGE` | 172800 seconds (2 days) |
 | `AGENTTRADE_MAX_RESEARCH_AGE` | 3600 seconds (1 hour) |
 
-These analysis thresholds are distinct from Phase 2's much shorter execution quote/account freshness limits. A critic-accepted proposal expires no later than ten minutes after the research cutoff. Research state/checkpoints remain in memory; `--proposal-out` is the explicit persistent review artifact.
+These analysis thresholds are distinct from Phase 2's much shorter execution quote/account freshness limits. A critic-accepted proposal expires no later than ten minutes after the research cutoff. Research state/checkpoints remain in memory by default; Phase 5 adds [opt-in persistent sessions and historical memory](MEMORY_AND_REFLECTION.md). `--proposal-out` remains the explicit review artifact for staging a proposal into the trading workflow.
 
 ## Explicit handoff to unchanged Phase 2
 

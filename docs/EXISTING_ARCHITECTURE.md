@@ -1,5 +1,11 @@
 # Existing architecture
 
+## Phase 5 delivery update
+
+The original LangGraph application now supports opt-in persistent sessions through the official async SQLite checkpointer. One checkpoint file per trusted owner/account scope isolates saved conversations; a separate SQLite repository stores immutable episodes, observed trading outcomes, portfolio captures and reflections. Session leases prevent concurrent writers, and persisted wall-clock deadlines prevent restart from extending an interrupted run's budget.
+
+The dynamic supervisor can select Memory_Recall_Agent, Reflection_Agent and Portfolio_History_Agent. These workers receive scoped historical storage, not execution or broker handles. Existing routes and tools remain. Trading, specialist, retrieval, provider and reference-app source files are unchanged. See [memory architecture and operating guide](MEMORY_AND_REFLECTION.md).
+
 ## Phase 4 delivery update
 
 The supervisor adds Financial_RAG_Agent as another dynamic route, returning to the supervisor like the original research workers. It performs bounded query expansion and filtered hybrid retrieval, then contributes document-chunk Evidence to the existing summary/strategy context. No original route or tool was removed. All Phase 3 agents and Phase 2 trading source remain unchanged.

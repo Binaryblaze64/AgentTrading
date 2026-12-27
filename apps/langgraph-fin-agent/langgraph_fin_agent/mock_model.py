@@ -9,6 +9,7 @@ from langchain_core.runnables import RunnableLambda
 
 from .schemas import ResearchSummary
 from .rag.models import RewrittenQueries
+from .memory.models import ReflectionDraft
 from .agents.contracts import (
     TechnicalInterpretation,
     NewsInterpretation,
@@ -41,6 +42,27 @@ class MockResearchModel(BaseChatModel):
                     "sales", "revenue"
                 )
                 return schema(queries=(alternative,) if alternative != query else ())
+            if schema is ReflectionDraft:
+                last = (
+                    messages[-1].content
+                    if hasattr(messages[-1], "content")
+                    else messages[-1][1]
+                )
+                data = json.loads(last)
+                return schema(
+                    summary="Synthetic reflection on recorded evidence, not a performance claim.",
+                    observations=(
+                        "The record distinguishes research from observed execution.",
+                    ),
+                    mistakes=(),
+                    lessons=(
+                        "Keep evidence and execution observations linked; recheck current conditions.",
+                    ),
+                    uncertainties=(
+                        "Subsequent trade performance and causal attribution are not established.",
+                    ),
+                    references=tuple(data["allowed_references"]),
+                )
             if schema in (
                 TechnicalInterpretation,
                 NewsInterpretation,
@@ -115,6 +137,19 @@ class MockResearchModel(BaseChatModel):
             turn = messages[start:]
             names = {message.name for message in turn}
             query = turn[0].content.lower()
+            memory_route = (
+                "Reflection_Agent"
+                if "reflect" in query
+                else "Portfolio_History_Agent"
+                if "portfolio history" in query
+                else "Memory_Recall_Agent"
+                if any(
+                    word in query for word in ("recall", "remember", "past research")
+                )
+                else None
+            )
+            if memory_route:
+                return schema(next="FINISH" if memory_route in names else memory_route)
             document_query = any(
                 word in query
                 for word in ("document", "filing", "transcript", "annual report")

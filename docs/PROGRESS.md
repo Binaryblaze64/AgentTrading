@@ -1,5 +1,22 @@
 # Progress
 
+## Phase 5 delivery update
+
+Phase 5 approved scope complete; Phase 6 not started. No commit or push.
+
+Delivered opt-in scoped SQLite checkpoints, immutable completed research episodes, read-only trading outcome observations, explicit portfolio captures/history, deterministic account deltas and bounded source-linked reflections. Three new workers remain dynamically routed. Existing tools and trading safeguards are preserved. See [MEMORY_AND_REFLECTION.md](MEMORY_AND_REFLECTION.md) for commands, architecture and limits.
+
+Validation:
+- Application: **302 tests passed in 44.54s**, including all 263 prior tests and 39 Phase 5 cases.
+- Reference application: **19 tests passed in 2.39s**.
+- Separate-process CLI smoke passed for persistent research, recall, completed-session resume, mock reflection and mock portfolio capture; it created no order ledger.
+- Pre-change backup contains 92 allowlisted files. Final checks verified 51 protected source/reference files byte-for-byte and 16 legacy/license files against HEAD after line-ending normalization.
+- Added optional langgraph-checkpoint-sqlite 3.2.0, aiosqlite 0.22.1 and sqlite-vec 0.1.9; existing versions are unchanged. All 88 installed packages passed compatibility checks; offline lock check resolves 89.
+- Final Ruff lint/format checks pass (62 files); git diff --check passes; locked offline all-extras sync and package compatibility checks pass. The final check initially encountered a sandbox restriction on the global uv cache and succeeded using the workspace cache.
+- No live model/provider/broker calls or remote CI execution. CI now includes persistent mock-session/recall smoke commands.
+
+Limits: trusted local scope labels rather than authentication, bounded chronological recall, no automatic pruning or conversation compaction, advisory model-dependent reflections, synchronous SQLite operations without process isolation, and no causal attribution of account changes. Earlier delivery entries below are historical.
+
 ## Phase 4 delivery update
 
 Phase 4 approved scope complete; Phase 5 not started. No commit or push.

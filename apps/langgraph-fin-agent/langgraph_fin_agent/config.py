@@ -27,6 +27,8 @@ class Settings(BaseModel):
     rag_index: str | None = None
     rag_embedding: Literal["mock", "openai"] = "openai"
     rag_top_k: int = Field(default=5, ge=1, le=20)
+    memory_recall_limit: int = Field(default=3, ge=1, le=5)
+    reflection_attempts: int = Field(default=2, ge=1, le=3)
 
     @classmethod
     def from_env(cls):

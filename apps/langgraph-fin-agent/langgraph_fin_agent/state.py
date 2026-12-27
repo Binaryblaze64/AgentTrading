@@ -34,3 +34,6 @@ class AgentState(TypedDict, total=False):
     proposal: Proposal | None
     proposal_status: Literal["not_requested", "draft", "accepted", "rejected"]
     retrieval_filters: RetrievalFilters
+    deadline_at: datetime
+    memory_episode: str | None
+    run_settings: dict

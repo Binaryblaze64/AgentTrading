@@ -1,5 +1,16 @@
 # Architectural decisions
 
+## Phase 5 delivery update
+
+- Use the official optional SQLite checkpoint adapter instead of a custom checkpoint format. Added langgraph-checkpoint-sqlite 3.2.0, aiosqlite 0.22.1 and sqlite-vec 0.1.9; existing dependency versions are unchanged.
+- Separate checkpoint storage, immutable historical records and the authoritative trading ledger. Memory never approves, executes or reconciles trades.
+- Require explicit session resume, preserve absolute deadlines and original run settings, and serialize writers with scoped leases. A failed episode archive can be retried from the completed checkpoint.
+- Use chronological, bounded episodic recall; retain Phase 4 for semantic document retrieval. Historical evidence is labeled and cannot satisfy fresh strategy evidence requirements.
+- Generate bounded, source-linked advisory reflections from observed context, with first-persisted-result deduplication. A lesson cannot modify risk policy or bypass human approval.
+- Capture portfolio observations explicitly and retain unknown P&L as null. Account deltas are not strategy performance or causal attribution.
+
+Operational constraints and commands are in [MEMORY_AND_REFLECTION.md](MEMORY_AND_REFLECTION.md).
+
 ## Phase 4 delivery update
 
 - Add Financial_RAG_Agent to the existing supervisor; keep ingestion outside graph tools. Document evidence flows through existing summary/strategy contracts without changing critic or trading permissions.

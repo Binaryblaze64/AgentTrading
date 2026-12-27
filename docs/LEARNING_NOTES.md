@@ -1,5 +1,13 @@
 # Learning notes
 
+## Phase 5 delivery update
+
+Study checkpointing versus business records: a checkpoint resumes computation, an episode explains completed research, and the trading ledger controls order lifecycle. Trace a run through memory/runtime.py, repository.py and observations.py to see these boundaries.
+
+Practice restarting an interrupted session, rejecting a second concurrent writer, and recovering an archive after a completed checkpoint. Then inspect how reflection.py bounds attempts, validates references and deduplicates context. Compare captured cash/equity changes with realized/unrealized P&L; missing P&L must stay unknown, and account changes do not establish strategy returns.
+
+The 39 Phase 5 tests demonstrate isolation, immutability, deadline recovery and the separation between advisory memory and deterministic trading safeguards. Local scope labels are not authentication, and citation validity does not prove a reflection is factually correct. Follow the runnable exercises in [the memory guide](MEMORY_AND_REFLECTION.md).
+
 ## Phase 4 delivery update
 
 Hybrid retrieval combines complementary failure modes: lexical matching can find an exact covenant code that an embedding misses, while dense search can match liquidity to cash reserves without shared words. RRF uses each result's position, not its raw score, because BM25 and cosine scores do not share a meaningful scale. The small labeled fixture deliberately includes one match unique to each branch.
