@@ -51,3 +51,5 @@ jobs:
       - run: uv run --no-sync python -m langgraph_fin_agent.main --mock --memory-dir data/ci-memory --memory-account demo --session ci-session --query "DEMO profile"
       - run: uv run --no-sync python -m langgraph_fin_agent.main --mock --memory-dir data/ci-memory --memory-account demo --session ci-session --query "Recall past research"
       - run: uv run --no-sync python -m langgraph_fin_agent.memory --help
+      - run: uv run --no-sync python -m langgraph_fin_agent.api --help
+      - run: node tests/frontend.test.mjs

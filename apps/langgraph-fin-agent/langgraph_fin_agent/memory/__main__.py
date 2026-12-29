@@ -43,7 +43,7 @@ def main():
     sub.add_parser("portfolio")
     review = sub.add_parser("reflect")
     review.add_argument("episode_id")
-    review.add_argument("--model", choices=("mock", "openai"), default="mock")
+    review.add_argument("--model", choices=("mock", "nvidia"), default="mock")
     review.add_argument("--attempts", type=int, choices=range(1, 4), default=2)
     args = parser.parse_args()
     load_dotenv()

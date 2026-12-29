@@ -1,5 +1,17 @@
 # Proposed AgentTrade AI system design
 
+## Supplied frontend design integration
+
+The new browser client is a transport adapter over the existing authenticated application service. Static shell/assets are public; account, research, memory, document and trading endpoints remain protected. Tokens stay in tab memory, responses use safe errors, document/research text is escaped, and self-only CSP prevents remote/inline scripts. New read endpoints expose configured risk state, daily bars, the agent catalog and scoped document metadata/search. All mutations reuse existing service gates. Spatial layouts are schematic views of real records, not inferred embeddings, VaR or fabricated activity. See [frontend design mapping](DESIGN_FRONTEND.md).
+
+## Phase 6 delivery update
+
+The application-service pattern separates HTTP/UI concerns from research and execution. The server owns account/backend, actor mapping, corpus paths and risk configuration. Actor-private runs/checkpoints/memory/documents coexist with one shared account/ledger. Explicit staging shares a validated research artifact for operator review; merely researching does not grant others access to its private run.
+
+Durable API envelopes and bounded activity records are separate from graph checkpoints and the authoritative trading ledger. Research is queued locally, with one research/ingestion operation at a time, a process lock and explicit interrupted-run recovery. Node/tool lifecycle metadata is exposed through SSE/polling; raw model reasoning and callback contents are excluded. Approval and execution are separate HTTP/UI actions and reuse all existing Phase 2 checks.
+
+The local API and dashboard require tokens, use role gates and remain loopback-bound. SQLite/corpus/credential production deployment remains Phase 8. Account equity captures are not strategy returns; evaluation/backtesting remains Phase 7. Details: [BACKEND_AND_DASHBOARD.md](BACKEND_AND_DASHBOARD.md).
+
 ## Phase 5 delivery update
 
 Persistence has three responsibilities: resumable research checkpoints, immutable historical memory, and the existing authoritative trading ledger. History never grants trading authority. Owner/account namespaces are trusted local labels, not authentication; observed broker identity/backend and ledger path become fixed bindings. Portfolio captures are explicit operator reads, while graph history workers only read stored captures.

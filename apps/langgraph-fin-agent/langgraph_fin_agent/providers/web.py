@@ -71,6 +71,43 @@ def extract_page(html: bytes, source: str) -> Evidence:
     return Evidence(source=source, kind="webpage", text=text, published_at=published)
 
 
+def extract_pdf(body: bytes, source: str) -> Evidence:
+    """Extract bounded public PDF text; no URLs or embedded actions are executed."""
+    if not body.lstrip().startswith(b"%PDF-"):
+        raise ProviderError("invalid_data")
+    try:
+        return _extract_pdf(body, source)
+    except ProviderError:
+        raise
+    except Exception:
+        raise ProviderError("invalid_data") from None
+
+
+def _extract_pdf(body: bytes, source: str) -> Evidence:
+    from io import BytesIO
+    from pypdf import PdfReader
+
+    document = PdfReader(BytesIO(body))
+    if document.is_encrypted or len(document.pages) > 100:
+        raise ProviderError("invalid_data")
+    chunks = []
+    size = 0
+    for page in document.pages:
+        # Avoid inflating an oversized page content stream for text extraction.
+        contents = page.get_contents()
+        if contents is not None and len(contents.get_data()) > 5_000_000:
+            raise ProviderError("response_too_large")
+        text = page.extract_text() or ""
+        chunks.append(text[: 50000 - size])
+        size += len(chunks[-1]) + 1
+        if size >= 50000:
+            break
+    text = "\n".join(chunks)[:50000]
+    if not text.strip():
+        raise ProviderError("invalid_data")
+    return Evidence(source=source, kind="public-pdf", text=text)
+
+
 class WebReader:
     def __init__(self, settings: Settings):
         self.settings = settings
@@ -143,9 +180,10 @@ class WebReader:
                         != "identity"
                     ):
                         raise ProviderError("invalid_data")
-                    if (
-                        "text/html"
-                        not in response.headers.get("Content-Type", "").lower()
+                    content_type = response.headers.get("Content-Type", "").lower()
+                    if not any(
+                        kind in content_type
+                        for kind in ("text/html", "application/pdf")
                     ):
                         raise ProviderError("invalid_data")
                     body = bytearray()
@@ -158,6 +196,8 @@ class WebReader:
                         body.extend(chunk)
                         if len(body) > self.settings.max_bytes:
                             raise ProviderError("response_too_large")
+                    if "application/pdf" in content_type:
+                        return extract_pdf(bytes(body), clean)
                     return extract_page(bytes(body), clean)
                 finally:
                     response.close()

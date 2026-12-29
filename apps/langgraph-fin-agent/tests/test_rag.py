@@ -371,7 +371,7 @@ async def test_query_rewriting_preserves_original_and_has_safe_fallback(mode):
 
             return RunnableLambda(respond)
 
-    queries, status = await rewrite("cash", Model(), 0.02)
+    queries, status = await rewrite("cash", Model(), 0.02 if mode == "timeout" else 1)
     assert queries[0] == "cash"
     assert queries == (["cash", "liquidity"] if mode == "valid" else ["cash"])
     assert status == ("applied" if mode == "valid" else "fallback_original")

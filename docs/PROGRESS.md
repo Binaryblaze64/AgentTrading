@@ -1,5 +1,80 @@
 # Progress
 
+## User-requested switch to NVIDIA Nemotron
+
+Replaced Kimi with the explicitly selected `nvidia/nemotron-3.5-super-vl-120b-a12b` in validated defaults, private local environment and example configuration. The shared adapter uses the supplied temperature/top-p/seed/thinking settings, drops Kimi-specific reasoning effort, supports named schema tool choice and parallel worker tools, and keeps bounded requests with no alternate-model fallback. Added generic `--nvidia` launcher alias; old `--kimi` commands retain their workspace compatibility but now use Nemotron. No new dependencies or changes to trading authority.
+
+Live validation: structured routing succeeded in **4.1 seconds**. The original HDB research query ran through the real dynamic graph in **49.7 seconds**, retrieved real profile evidence and generated a citation-validated summary. Its status is **incomplete** due to unavailable FMP quote/ratio/metrics/market-cap data; no NVIDIA timeout occurred and no full-coverage investment assessment is claimed. Sanitized summary/evidence saved in `data/diagnostics/hdb-nemotron-research.json`. Offline regression: **376 tests passed in 62.19s**. See [NVIDIA_NEMOTRON.md](NVIDIA_NEMOTRON.md). No trades, commit or push.
+
+## Same-model NVIDIA completion blocker confirmed
+
+Continued the user's requested HDB research diagnosis using only `moonshotai/kimi-k3.1-pro`. Direct streaming timed out before headers. A final direct non-streaming request, outside LangGraph with a tiny neutral prompt, 256 output-token cap, low reasoning effort, no poll override and a 330-second client deadline, received **NVIDIA HTTP 504 after 302.5 seconds**. This confirms a hosted inference failure before the diagnostic client's deadline; the HDB workflow is **not complete**. No production budgets/model selection were changed in this follow-up, and no trades, commit or push occurred.
+
+Independent real-data checks succeeded for HDB profile, news and 81 daily bars; FMP income statement and ratio endpoints returned HTTP 402. Saved sanitized diagnostic metadata locally and documented support details in [NVIDIA_SERVICE_DIAGNOSTIC.md](NVIDIA_SERVICE_DIAGNOSTIC.md). Whitespace checks passed. No regression rerun was needed for this documentation-only follow-up. Same-model inference recovery is required before validating a completed research run; neither alternate models nor fabricated summaries were used.
+
+## HDB research timeout diagnosis
+
+Read the saved failed run and episode: `supervisor: timeout` at 30 seconds, with no worker/tool activity. Fixed live bootstrap launchers to honor bounded node/run timeout environment settings and default to 120/300 seconds; set the private local configuration accordingly. Offline demo budgets and trading safeguards remain unchanged. Added visible error-stage guidance to the research result card, including an explicit distinction between a timeout and an investment conclusion.
+
+Validation: **69 targeted launcher/API/frontend/provider tests passed**, **7 frontend JavaScript tests passed**, lint, JavaScript syntax and whitespace checks passed. Live structured NVIDIA routing still timed out at 121.3 seconds; NVIDIA's catalog returned HTTP 200 and listed the configured model. Therefore provider inference availability remains unresolved; this is not reported as a successful HDB analysis. No trades, commit or push.
+
+## Workspace login error guidance
+
+Investigated the reported HTTP 401: the API's workspace principal check rejects missing or mismatched bearer tokens, including bootstrap tokens from a previous server instance. Updated the frontend to trim pasted token whitespace and explain using the current server's temporary login token instead of provider credentials. Preserved request references and response-body redaction. All **6 frontend tests passed**, including the new 401 guidance check; whitespace checks passed. No authentication bypass, commit or push.
+
+## Local provider credentials and paper launcher
+
+On explicit user instruction, configured supplied credentials only in the app's ignored `.env` (no credential values in tracked files). Added explicit `--env-file` loading with process-environment precedence and a mutually exclusive `--paper` launcher: NVIDIA reasoning, FMP/Alpaca research data, Alpaca paper-only broker, separate `data/web-paper` persistence and temporary frontend login. Default paper risk limits retain an empty symbol allowlist; existing human approvals and execution safeguards remain unchanged.
+
+Read-only credential checks: Alpaca paper account HTTP 200; FMP v3 profile HTTP 403 but stable profile HTTP 200, including header authentication. Migrated FMP reads to stable endpoints while retaining existing tool operations and credential-free evidence URLs. Actual adapter profile parsing succeeded. No orders submitted; NVIDIA inference and other data entitlements remain unverified. Validation: **372 application tests passed in 63.03s**, Ruff lint/format and whitespace checks passed. No commit or push. Launch instructions: [NVIDIA_KIMI.md](NVIDIA_KIMI.md#local-credentials-and-paper-workspace).
+
+## NVIDIA Kimi integration
+
+Integrated the user-selected `moonshotai/kimi-k3.1-pro` through NVIDIA as the sole live chat model, with explicit offline mock mode and no provider fallback. Shared model construction covers dynamic routing, original tools, specialists, critic, query rewriting and reflection. Added tool-based structured response handling, NVIDIA token-parameter compatibility, fixed endpoint, explicit environment credential and zero SDK retries. Added `--kimi` local frontend bootstrap with separate persistent state, generated UI token and mock market/broker providers. Existing risk checks, human approvals and execution/reconciliation remain unchanged. Default embeddings are synthetic-only mock; the pre-existing separately configured embedding adapter is retained. No dependency changes for this integration, no exposed key used/stored, no commit or push.
+
+Validation: **365 application tests passed (54.99s)**, **19 reference tests passed (1.76s)**, **5 frontend tests passed**; Ruff lint and format passed (75 Python files). New mocked-wire tests verify NVIDIA URL, credentials, model, structured routing, tool exchanges, parameter compatibility and no fallback/retry on authentication failure. Live NVIDIA access is not verified. Setup and architectural decisions: [NVIDIA_KIMI.md](NVIDIA_KIMI.md).
+
+## API startup usability fix
+
+Fixed the reported missing-AGENTTRADE_WEB_PRINCIPALS startup traceback: configuration now fails with an actionable, redacted message. Added explicit `--demo` for a loopback mock-only workspace with a generated per-server login token and persistent `data/web-demo` state. Normal launches still require configured credentials and do not print them. Updated Command Prompt/PowerShell-compatible launch instructions. No authentication bypass, live-trading enablement, commit or push. Validation: 52 launcher/API/frontend tests passed in 18.89s; real isolated `--demo` startup served the UI, accepted its generated token and rejected unauthenticated portfolio access. No orders were submitted.
+
+## Supplied frontend design integration
+
+User-requested frontend design integration complete. All five supplied design pages were inspected and adapted into a connected seven-screen browser workspace at `/ui`. Added local frontend assets, authenticated read endpoints, text search/browsing, frontend/API tests, a reproducible real-browser smoke script, screenshots and [DESIGN_FRONTEND.md](DESIGN_FRONTEND.md). The previous Streamlit UI remains available. No Phase 7 work, commit or push.
+
+Validation:
+- Application suite: **352 passed in 54.91s**, including 10 new frontend/API cases and all 342 prior cases.
+- Reference suite: **19 passed in 2.51s**.
+- Browser JavaScript: **5 passed**, covering escaping, chart empty/data states, safe request transport/errors and selection of new records beyond a loaded history page.
+- Real Edge browser against a disposable local API: research completion, observed activity, document ingestion and hybrid retrieval, paper proposal creation, approval without submission, separate mock execution, kill-switch changes and portfolio capture all passed. All seven screens fit a 390 px mobile viewport. Token removal on reload passed. The test made one synthetic mock fill and blocked external browser requests.
+- Desktop/mobile screenshots are stored as docs/screenshots/design-*.png. The provided design/ exports were never modified.
+- Ruff passes; Python wheel builds offline and includes frontend assets. Runtime dependency configuration and lock are unchanged. No live model/provider/broker account calls or remote CI runs.
+
+Preservation: `.migration-backups/frontend-20261228-194447.zip` contains 104 files verified before edits. All 10 supplied design files and 54 prior application Python modules outside the two deliberately extended API files remain byte-identical. Existing uncommitted work was retained.
+
+Verification adjustments: Node's subprocess-based test launcher hit sandbox EPERM; direct execution of the standard-library test file passed. The first browser test used an eval-based wait blocked by the application's strict CSP; it was replaced with locator waits without weakening CSP. A formatting-preparation read used the Windows default encoding and failed on one UTF-8 file; the remaining edits used explicit UTF-8/apply_patch and formatting completed. No new runtime framework dependency was introduced; temporary Prettier/Playwright tooling was used only for formatting and verification.
+
+Limits: no real UMAP/vector-coordinate projection, sector VaR or newly invented risk rules; scenes show schematic relationships and actual records. Prices, research and portfolio values reflect configured providers and are labeled synthetic where appropriate. Active-run progress uses bounded polling; record lists remain bounded/paginated. The local authentication/deployment limitations of Phase 6 still apply. Earlier entries below are historical.
+
+## Phase 6 delivery update
+
+Approved Phase 6 complete; Phase 7 not started. No commit or push.
+
+Delivered six api/ modules, dashboard.py, test_api.py (36 cases), test_dashboard.py (4 cases), an optional web dependency group/lock update, README/environment/CI changes, [backend/dashboard runbook](BACKEND_AND_DASHBOARD.md), actual dashboard screenshots and all seven planning updates. Original dynamic graph, tools, trading, agents, retrieval and memory source remain unchanged.
+
+Actual validation:
+- Application: **342 tests passed in 61.31s**, including all 302 prior cases and 40 new Phase 6 cases. Final pagination-bound and configuration-error redaction changes additionally passed targeted regressions. The final critic-review UI display passed all four dashboard tests in 6.48s.
+- Reference application: **19 passed in 1.87s** through `python -m pytest`.
+- Real headless Edge plus separate API/Streamlit processes: portfolio/history chart, saved research/activity and review gate rendered successfully. No orders were submitted; synthetic disposable data only. Three screenshots are saved under docs/screenshots/.
+- Ruff lint and format checks pass (71 files). Locked offline all-extras sync succeeds; all 109 installed packages are compatible; lock resolves 110 packages. Twenty-one packages were added and all existing versions retained.
+- Backup: 101 allowlisted files verified before changes. Final comparison: 69 original source/reference files byte-identical; 16 legacy/license files match HEAD after Windows line-ending normalization.
+- API tests cover authentication/roles, cross-actor isolation, path/backend/identity input rejection, request limits and pagination, duplicate research requests, durable recall/resume, node/tool activity redaction, schema/version/process/account binding, restart without replay, document retrieval, shared critic review, human approval/rejection, execution idempotency, risk rejection, expiry, kill switch and safe provider failure.
+- Dashboard tests cover signed-out state, authenticated read-only portfolio rendering, explicit capture, review checkbox gating, separate approval/execution and safe errors.
+
+Failures and recoveries: baseline 301 passed/1 failed because the valid mock rewrite test allowed only 20 ms; its success budget is now 1 s while timeout behavior remains separately tested. The first API run had an incorrect test expectation (`document` versus existing `document-chunk`), corrected without changing retrieval. Streamlit AppTest initially exceeded its 3 s default on cold startup; its allowance is now 15 s. Sandboxed UI tests passed but temporary-directory cleanup raised Windows ACL errors; the final full offline suite completed outside that restriction. The reference pytest launcher was blocked by application control; standard `python -m pytest` passed. Initial sandboxed dependency access failed, then authorized installation succeeded. Both interactive computer-use runtimes failed initialization due to missing kernel assets; a temporary Playwright environment with installed Edge provided actual browser verification without adding Playwright to project dependencies.
+
+Limits: one local account/process, explicit token administration, bounded local queue and history, synchronous SQLite work, no remote hosting/TLS/identity service or distributed jobs, no PDF HTTP upload, no cash-flow-adjusted return/evaluation/backtest claims. No live model/provider/broker calls and no remote CI execution. Earlier statuses below are historical.
+
 ## Phase 5 delivery update
 
 Phase 5 approved scope complete; Phase 6 not started. No commit or push.

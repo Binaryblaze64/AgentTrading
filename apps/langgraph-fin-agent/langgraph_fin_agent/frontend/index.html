@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>AgentTrade AI · Workspace</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script type="module" src="/assets/app.js"></script>
+  </head>
+  <body>
+    <aside class="rail" aria-label="Primary navigation">
+      <a class="brand" href="#portfolio"
+        ><span class="brand-mark">AT</span
+        ><span
+          ><strong>AgentTrade</strong><small>Obsidian workspace</small></span
+        ></a
+      >
+      <div class="nav-caption">WORKSPACE</div>
+      <nav id="workspace-nav"></nav>
+      <div class="nav-caption">GOVERNANCE</div>
+      <nav id="governance-nav"></nav>
+      <div class="rail-bottom">
+        <div><span>Execution mode</span><b class="teal">PAPER ONLY</b></div>
+        <div><span>Kill switch</span><b id="kill-state">UNKNOWN</b></div>
+        <div>
+          <span id="identity">Not connected</span
+          ><button id="access-button" class="link">Connect</button>
+        </div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="heading">
+          <h1 id="page-title">Portfolio Overview</h1>
+          <span class="badge warn">SIMULATED EXECUTION ONLY</span>
+        </div>
+        <div class="top-actions">
+          <span id="account-label" class="mono muted"
+            >Authenticated workspace</span
+          ><button id="mobile-access" class="mobile-access">Connect</button
+          ><button
+            id="refresh"
+            class="icon-button"
+            aria-label="Refresh workspace"
+          >
+            ↻
+          </button>
+        </div>
+      </header>
+      <main id="content" tabindex="-1" aria-live="polite"></main>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <dialog id="access-dialog" aria-labelledby="access-title">
+      <form id="access-form">
+        <span class="eyebrow">AGENTTRADE / WORKSPACE ACCESS</span>
+        <h2 id="access-title">Your research. Your control.</h2>
+        <p class="muted">
+          Connect to this local workspace with your operator-issued API token.
+        </p>
+        <label
+          >API access token<input
+            id="access-token"
+            type="password"
+            autocomplete="off"
+            required
+            minlength="32"
+            maxlength="4096"
+            placeholder="Paste your access token"
+        /></label>
+        <p class="small muted">
+          The token stays in this tab’s memory. Research and execution retain
+          their existing permissions.
+        </p>
+        <div class="row end">
+          <button type="button" id="close-access" class="secondary">
+            Cancel</button
+          ><button class="primary" type="submit">Connect workspace →</button>
+        </div>
+        <p id="access-error" role="alert" class="loss"></p>
+      </form>
+    </dialog>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+      <form id="confirm-form">
+        <span class="eyebrow">HUMAN CONTROL</span>
+        <h2 id="confirm-title">Confirm action</h2>
+        <p id="confirm-description"></p>
+        <label class="check"
+          ><input id="confirm-check" type="checkbox" required /> I reviewed this
+          action and the exact proposal, where applicable.</label
+        >
+        <div class="row end">
+          <button type="button" id="cancel-confirm" class="secondary">
+            Cancel</button
+          ><button type="submit" class="primary" id="confirm-action">
+            Confirm
+          </button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

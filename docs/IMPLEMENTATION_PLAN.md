@@ -1,5 +1,15 @@
 # Incremental implementation plan
 
+## Supplied frontend design integration
+
+User-requested frontend design integration is complete as a Phase 6 extension. Paper Terminal, AI Research, spatial Agent Studio, RAG & Memory and Risk Engine are implemented, with Portfolio/Human Approvals in the same visual language. Actual API workflows are connected; the original Streamlit client remains. Verification: 352 application tests, 19 reference tests, five dependency-free JavaScript tests, real browser workflow and all-seven-screen mobile checks. No Phase 7 implementation, commit or push. See [DESIGN_FRONTEND.md](DESIGN_FRONTEND.md).
+
+## Phase 6 delivery update
+
+Approved Phase 6 is complete: FastAPI endpoints with authentication/roles/validation/pagination, durable observable research, streaming activity, document ingestion, persistent memory access, portfolio/history and explicit human review; Streamlit portfolio/research/approval/history screens with actual browser screenshots. Dynamic routing, all tools, persistent memory and trading safeguards are preserved. No commit or push; Phase 7 has not started.
+
+Acceptance: **342 application tests passed** (302 prior plus 40 new), **19 reference tests passed**, actual Edge/HTTP dashboard smoke passed without submitting orders, and lint/format/dependency/preservation checks passed. One pre-existing 20 ms success-path test budget was made realistic while retaining its separate timeout assertion. See the [Phase 6 runbook](BACKEND_AND_DASHBOARD.md) for commands and limits. Earlier phase statuses below are historical.
+
 ## Phase 5 delivery update
 
 Approved Phase 5 scope is complete: persistent research sessions, immutable scoped episodes, read-only outcome linkage, captured portfolio history, deterministic account-change summaries and bounded advisory reflections. Dynamic routing, all existing tools and Phase 2 safeguards are preserved. Phase 6 has not started; no commit or push.

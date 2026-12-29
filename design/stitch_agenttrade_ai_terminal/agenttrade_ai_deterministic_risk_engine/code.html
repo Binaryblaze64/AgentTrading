@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentTrade AI — Deterministic Risk Engine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090B',
+        'on-canvas': '#F4F4F5',
+        'surface': '#111114',
+        'on-surface': '#F4F4F5',
+        'elevated': '#18181B',
+        'on-elevated': '#F4F4F5',
+        'hairline': '#27272A',
+        'muted': '#A1A1AA',
+        'primary': '#818CF8',
+        'on-primary': '#09090B',
+        'cyan': '#22D3EE',
+        'on-cyan': '#09090B',
+        'teal': '#2DD4BF',
+        'on-teal': '#09090B',
+        'gain': '#34D399',
+        'on-gain': '#09090B',
+        'warn': '#FBBF24',
+        'on-warn': '#09090B',
+        'loss': '#FB7185',
+        'on-loss': '#09090B',
+        'spatial-void': '#07080C',
+        'spatial-hud': '#12141A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-hero': ['2.75rem', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-title': ['1.375rem', { lineHeight: '1.25', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-section': ['1rem', { lineHeight: '1.35', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['0.875rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.75rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'mono-data': ['0.8125rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'mono-micro': ['0.75rem', { lineHeight: '1.35', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'camera': '650ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0, 0, 1)',
+        'camera': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Obsidian Intelligence Slim Desktop Rail -->
+    <aside class="w-full lg:w-60 shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-hairline flex flex-col justify-between">
+      <div class="p-5 flex flex-col gap-7">
+        <div class="flex items-center justify-between">
+          <a href="PortfolioOverview.html" class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-md bg-gradient-to-br from-primary to-cyan text-canvas font-display font-bold text-body-md flex items-center justify-center">AT</span>
+            <div>
+              <p class="font-display font-semibold text-body-md text-on-surface tracking-tight">AgentTrade</p>
+              <p class="text-body-sm text-muted">Obsidian OS</p>
+            </div>
+          </a>
+          <span class="px-1.5 py-0.5 rounded-sm bg-elevated border border-hairline font-mono text-mono-micro text-muted">⌘K</span>
+        </div>
+
+        <nav aria-label="Primary workspace" class="flex flex-col gap-xs">
+          <p class="px-2.5 pb-1 text-mono-micro font-medium uppercase tracking-wider text-muted">Workspace</p>
+          <a href="PortfolioOverview.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+            <span>Portfolio Overview</span>
+          </a>
+          <a href="AgentStudio.html" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+              <span>Agent Studio</span>
+            </span>
+            <span class="w-2 h-2 rounded-full bg-gain" aria-label="Live run active"></span>
+          </a>
+          <a href="AIResearch.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+            <span>AI Research</span>
+          </a>
+          <a href="PaperTerminal.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">candlestick_chart</span>
+            <span>Paper Terminal</span>
+          </a>
+          <a href="RagMemoryExplorer.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">neurology</span>
+            <span>RAG &amp; Memory</span>
+          </a>
+
+          <p class="px-2.5 pt-4 pb-1 text-mono-micro font-medium uppercase tracking-wider text-muted">Governance</p>
+          <a href="PortfolioOverview.html#approvals" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+              <span>Approvals</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-warn/15 text-warn font-mono text-mono-micro">2</span>
+          </a>
+          <a href="RiskEngine.html" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md bg-elevated text-on-elevated border border-hairline text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px] text-gain" aria-hidden="true">shield</span>
+            <span>Risk Engine</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-hairline flex flex-col gap-sm text-body-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-muted">Execution Mode</span>
+          <span class="font-mono text-teal">PAPER ONLY</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-muted">Kill Switch</span>
+          <span class="font-mono text-gain">DISARMED</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="px-8 py-4 border-b border-hairline bg-canvas flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <h1 class="font-display text-display-title text-on-canvas">Deterministic Risk Engine</h1>
+          <span class="px-2.5 py-1 rounded-full bg-surface border border-hairline font-mono text-mono-micro text-gain">NON-LLM POLICY GATE • 16 RULES</span>
+        </div>
+        <span class="font-mono text-mono-micro text-muted">Override Allowed: <span class="text-loss">FALSE</span></span>
+      </header>
+
+      <main class="p-8 flex flex-col gap-lg">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-stretch">
+          <!-- Deterministic Rule Matrix (7 cols) -->
+          <section class="xl:col-span-7 p-lg rounded-xl bg-surface border border-hairline flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-display-section text-on-surface">Active Policy Evaluations</h2>
+              <span class="font-mono text-mono-micro text-muted">Simulated Portfolio</span>
+            </div>
+
+            <div class="divide-y divide-hairline text-body-sm">
+              <div class="py-3 flex items-center justify-between gap-md">
+                <div>
+                  <p class="font-medium text-on-surface">Technology Sector Cap (Max 52.0%)</p>
+                  <p class="text-muted">AVGO proposal pushes Tech to 54.3% — hard blocked</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-loss/15 text-loss font-mono text-mono-micro shrink-0">AVGO BLOCKED</span>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-md">
+                <div>
+                  <p class="font-medium text-on-surface">Single-Name Concentration (Max 22.0%)</p>
+                  <p class="text-muted">NVDA post-order weight: 20.7% (within limit)</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-gain/15 text-gain font-mono text-mono-micro shrink-0">PASS</span>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-md">
+                <div>
+                  <p class="font-medium text-on-surface">Minimum Cash Reserve (Min 10.0%)</p>
+                  <p class="text-muted">Available cash: 23.5% ($246,310.80)</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-gain/15 text-gain font-mono text-mono-micro shrink-0">PASS</span>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-md">
+                <div>
+                  <p class="font-medium text-on-surface">Shorting &amp; Margin Prohibition</p>
+                  <p class="text-muted">Strict 1.0x long-only paper simulation</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-gain/15 text-gain font-mono text-mono-micro shrink-0">PASS</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3D Risk Surface (5 cols) -->
+          <section class="xl:col-span-5 p-lg rounded-xl bg-surface border border-hairline flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-display text-display-section text-on-surface">3D Risk &amp; Exposure Surface</h2>
+                <p class="text-body-sm text-muted">Simulated Sector VaR &amp; Cap Boundary</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-sm bg-cyan/10 text-cyan font-mono text-mono-micro">GLSL SURFACE</span>
+            </div>
+            <canvas id="risk-3d-canvas" class="w-full h-64 rounded-lg bg-canvas border border-hairline"></canvas>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function initRiskSurface() {
+      if (typeof THREE === 'undefined') return;
+      const canvas = document.getElementById('risk-3d-canvas');
+      const w = canvas.clientWidth || 440, h = canvas.clientHeight || 256;
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setSize(w, h, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x09090B);
+      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 50);
+      camera.position.set(3.8, 3.2, 4.4);
+      camera.lookAt(0, 0.2, 0);
+
+      const uniforms = { uTime: { value: 0 } };
+      const geo = new THREE.PlaneGeometry(4.4, 4.4, 36, 36);
+      geo.rotateX(-Math.PI / 2);
+      const mat = new THREE.ShaderMaterial({
+        uniforms,
+        wireframe: true,
+        vertexShader: `
+          varying float vH;
+          uniform float uTime;
+          void main() {
+            vec3 p = position;
+            float d = length(p.xz);
+            p.y += sin(p.x * 2.2 + uTime) * cos(p.z * 2.2 - uTime * 0.7) * 0.35 + exp(-d * 0.8) * 0.65;
+            vH = p.y;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying float vH;
+          void main() {
+            vec3 low = vec3(0.13, 0.83, 0.93);
+            vec3 high = vec3(0.98, 0.44, 0.52);
+            vec3 col = mix(low, high, clamp(vH * 1.1, 0.0, 1.0));
+            gl_FragColor = vec4(col, 0.85);
+          }
+        `
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      scene.add(mesh);
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!reduceMotion) {
+          uniforms.uTime.value += clock.getDelta();
+          mesh.rotation.y += 0.0025;
+        }
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
+
+
+</body></html>

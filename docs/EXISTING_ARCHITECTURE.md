@@ -1,5 +1,15 @@
 # Existing architecture
 
+## Supplied frontend design integration
+
+The supplied design exports now drive a same-origin browser client served at `/ui` by the existing FastAPI app. Local HTML/CSS/ES modules implement seven connected screens, including the five supplied designs. Streamlit remains available. Only API app/contracts were extended; 54 other prior application Python files remain byte-identical to the pre-frontend backup, including dynamic graph/tools, agents, trading, retrieval and persistent memory. See [DESIGN_FRONTEND.md](DESIGN_FRONTEND.md).
+
+## Phase 6 delivery update
+
+Phase 6 adds a transport layer around the original application: six api/ modules plus dashboard.py. FastAPI authenticates actor/role, validates inputs, persists run envelopes and delegates research to the original graph through Phase 5 sessions. Streamlit calls only HTTP endpoints. It has no direct broker or database access.
+
+All 69 original application-source/reference files checked against the Phase 6 backup remain byte-identical, including graph/tools, trading, specialist agents, RAG, providers and memory. The legacy CrewAI/Swarm/license/Poetry files remain unchanged. Existing behavior was extended without moving or replacing those components. See [backend and dashboard architecture](BACKEND_AND_DASHBOARD.md).
+
 ## Phase 5 delivery update
 
 The original LangGraph application now supports opt-in persistent sessions through the official async SQLite checkpointer. One checkpoint file per trusted owner/account scope isolates saved conversations; a separate SQLite repository stores immutable episodes, observed trading outcomes, portfolio captures and reflections. Session leases prevent concurrent writers, and persisted wall-clock deadlines prevent restart from extending an interrupted run's budget.

@@ -15,6 +15,8 @@ from ..config import Settings
 from ..schemas import Evidence, Operation
 
 OPERATIONS = {
+    "search-name",
+    "search-symbol",
     "quote-short",
     "profile",
     "ratios",
@@ -69,7 +71,15 @@ class FinancialProvider(Protocol):
 def validate_query(operation: str, symbol: str | None, params: dict) -> None:
     if operation not in OPERATIONS:
         raise ProviderError("invalid_input")
-    if operation != "stock-screener" and (
+    if operation.startswith("search-"):
+        if (
+            not isinstance(params.get("query"), str)
+            or not 1 <= len(params["query"].strip()) <= 100
+        ):
+            raise ProviderError("invalid_input")
+        if not 1 <= params.get("limit", 10) <= 20:
+            raise ProviderError("invalid_input")
+    if operation not in ("stock-screener", "search-name", "search-symbol") and (
         symbol is None or not re.fullmatch(r"[A-Z][A-Z0-9.\-]{0,14}", symbol)
     ):
         raise ProviderError("invalid_input")
@@ -115,7 +125,7 @@ def normalize_records(payload: Any, symbol: str | None) -> list[dict]:
 
 
 class FMPProvider:
-    """Bounded read retries on the existing v3 API; no endpoint migration implied."""
+    """Bounded reads on FMP's stable API, preserving agent-facing operations."""
 
     def __init__(self, api_key: str | None, settings: Settings, transport=None):
         self._key = SecretStr(api_key or "")
@@ -128,9 +138,10 @@ class FMPProvider:
         if not self._key.get_secret_value():
             raise ProviderError("unavailable")
         # Credentials are sent only in a documented header, never in evidence URLs.
-        url = "https://financialmodelingprep.com/api/v3/" + operation
+        endpoint = "company-screener" if operation == "stock-screener" else operation
+        url = "https://financialmodelingprep.com/stable/" + endpoint
         if symbol is not None:
-            url += "/" + symbol
+            params["symbol"] = symbol
         try:
             async with asyncio.timeout(self.settings.node_timeout):
                 async with httpx.AsyncClient(
@@ -153,6 +164,8 @@ class FMPProvider:
                                 if response.status_code in (429, 500, 502, 503, 504):
                                     if attempt + 1 == self.settings.max_attempts:
                                         raise ProviderError("unavailable")
+                                elif response.status_code == 402:
+                                    raise ProviderError("access_restricted")
                                 elif response.status_code != 200:
                                     raise ProviderError("unavailable")
                                 else:
@@ -181,7 +194,10 @@ class FMPProvider:
                                         source=url
                                         + ("?" + urlencode(params) if params else ""),
                                         kind=operation,
-                                        records=normalize_records(payload, symbol),
+                                        records=[]
+                                        if operation.startswith("search-")
+                                        and payload == []
+                                        else normalize_records(payload, symbol),
                                     )
                         except (httpx.TimeoutException, httpx.NetworkError):
                             if attempt + 1 == self.settings.max_attempts:

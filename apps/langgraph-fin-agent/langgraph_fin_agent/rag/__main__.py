@@ -120,7 +120,7 @@ def main():
     search.add_argument("--filters", type=Path)
     search.add_argument("--top-k", type=int, default=5, choices=range(1, 21))
     search.add_argument("--rewrite", action="store_true")
-    search.add_argument("--model", choices=("mock", "openai"), default="mock")
+    search.add_argument("--model", choices=("mock", "nvidia"), default="mock")
     args = parser.parse_args()
     if args.command == "demo" and args.embedding != "mock":
         parser.error("The offline demo requires mock embeddings")

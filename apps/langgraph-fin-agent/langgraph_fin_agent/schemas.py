@@ -16,6 +16,8 @@ from pydantic import (
 )
 
 Operation = Literal[
+    "search-name",
+    "search-symbol",
     "quote-short",
     "profile",
     "ratios",
@@ -41,6 +43,7 @@ class ResearchError(Contract):
     stage: str
     code: Literal[
         "unavailable",
+        "access_restricted",
         "invalid_data",
         "invalid_input",
         "timeout",

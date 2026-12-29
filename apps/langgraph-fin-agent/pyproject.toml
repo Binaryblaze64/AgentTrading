@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+web = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "streamlit>=1.45,<2", "portalocker>=4,<5"]
 memory = ["langgraph-checkpoint-sqlite>=3.2,<4"]
 rag = ["qdrant-client>=1.21,<2", "pypdf>=7.4,<8"]
 paper = ["alpaca-py>=0.43,<1"]

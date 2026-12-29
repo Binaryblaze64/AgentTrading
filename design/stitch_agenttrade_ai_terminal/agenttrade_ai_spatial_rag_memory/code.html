@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentTrade AI — Spatial RAG &amp; Memory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090B',
+        'on-canvas': '#F4F4F5',
+        'surface': '#111114',
+        'on-surface': '#F4F4F5',
+        'elevated': '#18181B',
+        'on-elevated': '#F4F4F5',
+        'hairline': '#27272A',
+        'muted': '#A1A1AA',
+        'primary': '#818CF8',
+        'on-primary': '#09090B',
+        'cyan': '#22D3EE',
+        'on-cyan': '#09090B',
+        'teal': '#2DD4BF',
+        'on-teal': '#09090B',
+        'gain': '#34D399',
+        'on-gain': '#09090B',
+        'warn': '#FBBF24',
+        'on-warn': '#09090B',
+        'loss': '#FB7185',
+        'on-loss': '#09090B',
+        'spatial-void': '#07080C',
+        'spatial-hud': '#12141A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-hero': ['2.75rem', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-title': ['1.375rem', { lineHeight: '1.25', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-section': ['1rem', { lineHeight: '1.35', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['0.875rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.75rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'mono-data': ['0.8125rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'mono-micro': ['0.75rem', { lineHeight: '1.35', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'camera': '650ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0, 0, 1)',
+        'camera': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body class="bg-spatial-void text-on-canvas font-body antialiased">
+  <div class="relative min-h-[1024px] w-full overflow-hidden flex flex-col justify-between p-5 gap-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Full-Bleed Spatial 3D Embedding & Episodic Memory Canvas -->
+    <canvas id="rag-3d-canvas" class="fixed inset-0 w-full h-full pointer-events-auto cursor-grab z-0"></canvas>
+
+    <!-- Floating Top Command Dock -->
+    <header class="relative z-10 flex flex-wrap items-center justify-between gap-md px-5 py-3 rounded-xl bg-spatial-hud/95 border border-hairline">
+      <div class="flex items-center gap-md">
+        <a href="PortfolioOverview.html" class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-teal/15 border border-teal/40 text-teal font-display font-bold text-body-md flex items-center justify-center">AT</span>
+          <span class="font-display font-bold text-display-section text-on-canvas">AgentTrade</span>
+        </a>
+        <nav aria-label="Spatial workspace" class="hidden md:flex items-center gap-xs p-1 rounded-lg bg-canvas border border-hairline">
+          <a href="PortfolioOverview.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">Portfolio</a>
+          <a href="AgentStudio.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">Agent Studio</a>
+          <a href="AIResearch.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">AI Research</a>
+          <a href="PaperTerminal.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">Paper Terminal</a>
+          <a href="RagMemoryExplorer.html" aria-current="page" class="px-3 py-1.5 rounded-md bg-elevated text-on-elevated text-body-sm font-semibold">RAG &amp; Memory</a>
+          <a href="RiskEngine.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">Risk Engine</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <button id="rag-toggle-2d" type="button" class="px-3 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-on-canvas hover:border-teal/60">2D Vector Table</button>
+        <button id="rag-reset-cam" type="button" class="px-3 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas">Reset Camera</button>
+      </div>
+    </header>
+
+    <!-- Middle Spatial HUD -->
+    <main class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-md items-start pointer-events-none">
+      <!-- Left HUD: Query & Collection Filters -->
+      <div class="lg:col-span-3 flex flex-col gap-md pointer-events-auto">
+        <section class="p-5 rounded-xl bg-spatial-hud/95 border border-hairline flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-mono-micro font-mono uppercase tracking-wider text-teal">Qdrant UMAP-3D</span>
+            <span class="font-mono text-mono-micro text-muted">SYNTHETIC</span>
+          </div>
+          <h1 class="font-display text-display-title text-on-canvas">Semantic &amp; Episodic Space</h1>
+          <p class="text-body-sm text-muted">UMAP dimensionality-reduced embedding clusters with retrieved 10-Q chunks and episodic trade reflections.</p>
+
+          <div class="flex flex-col gap-xs pt-xs">
+            <span class="text-mono-micro font-mono text-muted uppercase">Filter Clusters</span>
+            <button type="button" onclick="selectCluster(&#39;sec&#39;)" class="rag-btn px-3 py-2 rounded-md bg-elevated border border-teal/50 text-left text-body-sm text-on-elevated flex justify-between">
+              <span>SEC 10-Q / 10-K Filings</span><span class="font-mono text-teal">42</span>
+            </button>
+            <button type="button" onclick="selectCluster(&#39;earnings&#39;)" class="rag-btn px-3 py-2 rounded-md bg-canvas border border-hairline text-left text-body-sm text-muted hover:text-on-canvas flex justify-between">
+              <span>Earnings Transcripts</span><span class="font-mono text-cyan">28</span>
+            </button>
+            <button type="button" onclick="selectCluster(&#39;episodic&#39;)" class="rag-btn px-3 py-2 rounded-md bg-canvas border border-hairline text-left text-body-sm text-muted hover:text-on-canvas flex justify-between">
+              <span>Episodic Reflections</span><span class="font-mono text-primary">14</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Center Open Spatial Zone or 2D Vector Table -->
+      <div class="lg:col-span-5 flex flex-col items-center justify-center">
+        <div id="rag-2d-panel" hidden class="w-full p-5 rounded-xl bg-spatial-hud/95 border border-hairline pointer-events-auto flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-display-section text-on-canvas">2D Retrieved Chunks &amp; Episodes</h2>
+            <span class="font-mono text-mono-micro text-muted">TOP-K = 4</span>
+          </div>
+          <table class="w-full text-left border-collapse text-body-sm">
+            <thead>
+              <tr class="border-b border-hairline text-mono-micro font-mono text-muted uppercase">
+                <th class="py-2 pr-3">Chunk / Episode</th>
+                <th class="py-2 px-3">Source</th>
+                <th class="py-2 pl-3 text-right">Cosine</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline font-mono text-mono-micro">
+              <tr><td class="py-2.5 pr-3 text-teal">NVDA-10Q-042</td><td class="py-2.5 px-3 font-body text-muted">Q3 FY26 10-Q</td><td class="py-2.5 pl-3 text-right text-gain">0.914</td></tr>
+              <tr><td class="py-2.5 pr-3 text-cyan">NVDA-EC-019</td><td class="py-2.5 px-3 font-body text-muted">Earnings Call</td><td class="py-2.5 pl-3 text-right text-gain">0.887</td></tr>
+              <tr><td class="py-2.5 pr-3 text-primary">EP-392-REFLECT</td><td class="py-2.5 px-3 font-body text-muted">Episodic Memory</td><td class="py-2.5 pl-3 text-right text-cyan">0.851</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right HUD: Retrieved Chunk & Episodic Memory Inspector -->
+      <aside class="lg:col-span-4 p-6 rounded-xl bg-spatial-hud/95 border border-hairline flex flex-col gap-md pointer-events-auto">
+        <div class="flex items-start justify-between gap-sm pb-3 border-b border-hairline">
+          <div>
+            <p id="rag-type" class="text-mono-micro font-mono uppercase tracking-wider text-teal">Retrieved SEC Filing Chunk</p>
+            <h2 id="rag-title" class="font-display text-display-title text-on-canvas mt-xs">NVDA-10Q-042</h2>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-gain/15 text-gain font-mono text-mono-micro">0.914 SIM</span>
+        </div>
+        <p id="rag-excerpt" class="text-body-sm text-on-surface leading-relaxed bg-canvas p-3.5 rounded-lg border border-hairline">
+          &#34;Data Center revenue reached $30.8 billion, up 94% from a year ago, driven by Hopper and initial Blackwell architecture shipments. GAAP gross margin was 74.6%.&#34;
+        </p>
+        <div class="flex flex-col gap-xs text-body-sm">
+          <div class="flex justify-between"><span class="text-muted">Linked Run</span><a href="AgentStudio.html" class="font-mono text-cyan hover:underline">run-409</a></div>
+          <div class="flex justify-between"><span class="text-muted">Episodic Outcome</span><span class="font-mono text-gain">Verified +2.4% prior</span></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer Legend -->
+    <footer class="relative z-10 px-5 py-2.5 rounded-xl bg-spatial-hud/95 border border-hairline flex flex-wrap items-center justify-between gap-md text-body-sm">
+      <div class="flex flex-wrap items-center gap-md">
+        <span class="text-teal">● SEC Filings Cluster</span>
+        <span class="text-cyan">● Earnings Transcripts</span>
+        <span class="text-primary">● Episodic Memory Graph</span>
+        <span class="text-warn">● Active Query Vector</span>
+      </div>
+      <span class="font-mono text-mono-micro text-muted">Synthetic 3D UMAP Projection • Drag to orbit</span>
+    </footer>
+  </div>
+
+  <script>
+    const CLUSTERS = {
+      sec: { type: 'Retrieved SEC Filing Chunk', title: 'NVDA-10Q-042', excerpt: '"Data Center revenue reached $30.8 billion, up 94% from a year ago, driven by Hopper and initial Blackwell architecture shipments. GAAP gross margin was 74.6%."', target: [0, 0.3, 0] },
+      earnings: { type: 'Earnings Call Transcript', title: 'NVDA-EC-019', excerpt: '"Management guided Q4 gross margins to 73.0% +/- 50 bps as Blackwell ramps to full production scale across hyperscale customers."', target: [-1.8, -0.5, 0.8] },
+      episodic: { type: 'Episodic Trade Reflection', title: 'EP-392-REFLECT', excerpt: '"Prior NVDA momentum entry at 62 RSI yielded +2.4% over 9 sessions when Critic enforced 20% single-name cap."', target: [1.8, -0.4, -0.8] }
+    };
+
+    let desiredTarget = new THREE.Vector3(0, 0, 0);
+    function selectCluster(k) {
+      const c = CLUSTERS[k];
+      if (!c) return;
+      document.getElementById('rag-type').textContent = c.type;
+      document.getElementById('rag-title').textContent = c.title;
+      document.getElementById('rag-excerpt').textContent = c.excerpt;
+      desiredTarget.set(...c.target);
+    }
+
+    document.getElementById('rag-toggle-2d').addEventListener('click', () => {
+      const p = document.getElementById('rag-2d-panel');
+      p.hidden = !p.hidden;
+    });
+    document.getElementById('rag-reset-cam').addEventListener('click', () => {
+      desiredTarget.set(0, 0, 0);
+    });
+
+    (function initRag3D() {
+      if (typeof THREE === 'undefined') return;
+      const canvas = document.getElementById('rag-3d-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x07080C);
+      scene.fog = new THREE.FogExp2(0x07080C, 0.055);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x07080C);
+      const lp = new THREE.Mesh(new THREE.PlaneGeometry(12, 4), new THREE.MeshBasicMaterial({ color: 0x2dd4bf, side: THREE.DoubleSide }));
+      lp.position.set(0, 6, 0); lp.rotation.x = Math.PI / 2; envScene.add(lp);
+      scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+
+      const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+      let camTarget = new THREE.Vector3(0, 0, 0);
+      let theta = 0.4, phi = 1.25, radius = 8.5;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+      const dl = new THREE.DirectionalLight(0x2dd4bf, 1.3); dl.position.set(4, 6, 4); scene.add(dl);
+
+      const group = new THREE.Group();
+      // Central Query Crystal
+      const queryCore = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.45, 0),
+        new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, metalness: 0.2, roughness: 0.1, transmission: 0.7, transparent: true, clearcoat: 1.0 })
+      );
+      group.add(queryCore);
+
+      // Crystalline Embedding Nodes + Episodic Links
+      const clusterSpecs = [
+        { cx: 0, cy: 0.6, cz: 0, col: 0x2dd4bf, n: 18 },
+        { cx: -2.2, cy: -0.6, cz: 1.0, col: 0x22d3ee, n: 14 },
+        { cx: 2.2, cy: -0.5, cz: -1.0, col: 0x818cf8, n: 12 }
+      ];
+      clusterSpecs.forEach(cs => {
+        const mat = new THREE.MeshPhysicalMaterial({ color: cs.col, metalness: 0.55, roughness: 0.2, clearcoat: 1.0 });
+        for (let i = 0; i < cs.n; i++) {
+          const ang = (i / cs.n) * Math.PI * 2;
+          const r = 0.6 + (i % 3) * 0.45;
+          const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), mat);
+          node.position.set(cs.cx + Math.cos(ang) * r, cs.cy + Math.sin(i * 1.7) * 0.55, cs.cz + Math.sin(ang) * r);
+          group.add(node);
+          if (i < 3) {
+            const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), node.position]);
+            group.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: cs.col, transparent: true, opacity: 0.45 })));
+          }
+        }
+      });
+      scene.add(group);
+
+      let dragging = false, px = 0, py = 0;
+      canvas.addEventListener('mousedown', (e) => { dragging = true; px = e.clientX; py = e.clientY; });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        theta -= (e.clientX - px) * 0.006;
+        phi = Math.max(0.4, Math.min(2.6, phi - (e.clientY - py) * 0.005));
+        px = e.clientX; py = e.clientY;
+      });
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!reduceMotion) {
+          queryCore.rotation.y += 0.008;
+          if (!dragging) theta += 0.0015;
+        }
+        camTarget.lerp(desiredTarget, 0.07);
+        camera.position.set(
+          camTarget.x + radius * Math.sin(phi) * Math.sin(theta),
+          camTarget.y + radius * Math.cos(phi),
+          camTarget.z + radius * Math.sin(phi) * Math.cos(theta)
+        );
+        camera.lookAt(camTarget);
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
+
+
+</body></html>

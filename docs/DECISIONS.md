@@ -1,5 +1,24 @@
 # Architectural decisions
 
+## NVIDIA-only live reasoning
+
+Use `moonshotai/kimi-k3.1-pro` through the existing OpenAI-compatible SDK at a fixed NVIDIA endpoint, with no model/provider fallback and no new dependencies. The shared factory preserves dynamic routing and existing tools. Structured output uses tool calls and local validation; the adapter normalizes the SDK token-limit parameter to NVIDIA's documented spelling. `--kimi` exposes the same authenticated frontend while keeping brokerage and financial data mocked in a separate persistent workspace. The default embedding provider is synthetic-only mock because Kimi is not an embedding model; the legacy embedding adapter requires explicit separate configuration. See [NVIDIA_KIMI.md](NVIDIA_KIMI.md).
+
+## Supplied frontend design integration
+
+Use dependency-free browser modules and same-origin FastAPI static hosting to preserve the supplied HTML design language without adding a second runtime server or replacing working backend modules. Retain Streamlit as an alternative client. Replace design sample values with actual data/empty states; label spatial layout as schematic and show real risk configuration/exposure instead of inventing sector VaR. Keep bearer credentials in tab memory and execute every trade through the existing separate human-decision/execution actions. Add read-only API adapters for the design data needs, not new trading authority. No Python dependency or lock changes were needed. See [DESIGN_FRONTEND.md](DESIGN_FRONTEND.md).
+
+## Phase 6 delivery update
+
+- Add optional FastAPI/Uvicorn/Streamlit dependencies rather than changing graph or trading code. Portalocker is declared directly for the single-process API lock; its existing version is retained. All prior package versions remain unchanged.
+- Route HTTP through ApplicationService, using server-owned principals and account configuration. Run/memory/corpus isolation derives from authenticated actor identity; clients cannot choose filesystem paths, risk policies or execution backend.
+- Persist request envelopes and idempotency keys independently of graph checkpoints. A bounded local queue and process lock are sufficient for this phase; restart marks interrupted requests without automatic replay.
+- Publish only observable node/tool lifecycle metadata, final decisions and evidence. SSE serves API clients; Streamlit polls safely without rerunning research on refresh.
+- Share reviewed artifacts only on explicit proposal staging. Require distinct human approval and execution operations, delegated to the unchanged service with current risk/freshness/kill-switch checks.
+- Show captured account equity rather than fabricating strategy returns or Phase 7 evaluation results. Accept bounded text ingestion over HTTP; retain PDF extraction in the trusted local CLI.
+
+Rationale, role matrix, dependencies and limitations: [BACKEND_AND_DASHBOARD.md](BACKEND_AND_DASHBOARD.md).
+
 ## Phase 5 delivery update
 
 - Use the official optional SQLite checkpoint adapter instead of a custom checkpoint format. Added langgraph-checkpoint-sqlite 3.2.0, aiosqlite 0.22.1 and sqlite-vec 0.1.9; existing dependency versions are unchanged.

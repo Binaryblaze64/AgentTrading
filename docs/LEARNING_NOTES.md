@@ -1,5 +1,17 @@
 # Learning notes
 
+## Supplied frontend design integration
+
+Trace the browser modules from screen rendering through client.request to the unchanged application/trading services. Study same-origin hosting, bearer-header authorization, safe HTML escaping/CSP, idempotent request identifiers, paginated record selection and component cleanup on route changes. The perspective canvas is presentation, not an AI model or a semantic-distance computation. The browser smoke test verifies that an approval changes the ledger without submitting an order, then separately exercises execution against a disposable mock account. Commands and screenshots: [DESIGN_FRONTEND.md](DESIGN_FRONTEND.md).
+
+## Phase 6 delivery update
+
+Study the application-service pattern by tracing dashboard.api -> FastAPI dependency checks -> ApplicationService -> the existing graph or ExecutionService. The browser's selected role is never trusted; the bearer credential determines the actor and permissions at the server.
+
+Compare three IDs: request envelope/run, conversation/session, and completed research episode. Then inspect store.py idempotency, process restart recovery and Phase 5 resume semantics. Observe how a stream reconnect uses event sequence IDs without restarting the underlying job. Progress events contain names/status/timing rather than private reasoning or raw callback payloads.
+
+Exercise the approval workflow using a mock proposal: stage, inspect risk and critic context, approve, then execute separately. Try human rejection, kill switch, expiry and repeated execution. TestClient verifies the real service boundary; Streamlit AppTest checks action gating; browser screenshots verify actual rendering. The [Phase 6 guide](BACKEND_AND_DASHBOARD.md) supplies commands, diagrams, screenshots and official references. Next study area is reproducible evaluation/backtesting, only after Phase 7 approval.
+
 ## Phase 5 delivery update
 
 Study checkpointing versus business records: a checkpoint resumes computation, an episode explains completed research, and the trading ledger controls order lifecycle. Trace a run through memory/runtime.py, repository.py and observations.py to see these boundaries.

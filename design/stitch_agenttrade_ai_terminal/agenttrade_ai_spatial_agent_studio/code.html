@@ -1,0 +1,550 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentTrade AI — Spatial Agent Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090B',
+        'on-canvas': '#F4F4F5',
+        'surface': '#111114',
+        'on-surface': '#F4F4F5',
+        'elevated': '#18181B',
+        'on-elevated': '#F4F4F5',
+        'hairline': '#27272A',
+        'muted': '#A1A1AA',
+        'primary': '#818CF8',
+        'on-primary': '#09090B',
+        'cyan': '#22D3EE',
+        'on-cyan': '#09090B',
+        'teal': '#2DD4BF',
+        'on-teal': '#09090B',
+        'gain': '#34D399',
+        'on-gain': '#09090B',
+        'warn': '#FBBF24',
+        'on-warn': '#09090B',
+        'loss': '#FB7185',
+        'on-loss': '#09090B',
+        'spatial-void': '#07080C',
+        'spatial-hud': '#12141A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-hero': ['2.75rem', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-title': ['1.375rem', { lineHeight: '1.25', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-section': ['1rem', { lineHeight: '1.35', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['0.875rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.75rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'mono-data': ['0.8125rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'mono-micro': ['0.75rem', { lineHeight: '1.35', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'camera': '650ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0, 0, 1)',
+        'camera': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+</head>
+<body class="bg-spatial-void text-on-canvas font-body antialiased">
+  <div class="relative min-h-[1024px] w-full overflow-hidden flex flex-col justify-between p-5 gap-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Full-Bleed Physically-Based 3D Scientific Orchestration Canvas -->
+    <canvas id="si-studio-canvas" class="fixed inset-0 w-full h-full pointer-events-auto cursor-grab z-0"></canvas>
+
+    <!-- Floating Top Command Dock -->
+    <header class="relative z-10 flex flex-wrap items-center justify-between gap-md px-5 py-3 rounded-xl bg-spatial-hud/95 border border-hairline">
+      <div class="flex items-center gap-md">
+        <a href="PortfolioOverview.html" class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-cyan/15 border border-cyan/40 text-cyan font-display font-bold text-body-md flex items-center justify-center">AT</span>
+          <span class="font-display font-bold text-display-section text-on-canvas">AgentTrade</span>
+        </a>
+        <nav aria-label="Spatial workspace" class="hidden md:flex items-center gap-xs p-1 rounded-lg bg-canvas border border-hairline">
+          <a href="PortfolioOverview.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">Portfolio</a>
+          <a href="AgentStudio.html" aria-current="page" class="px-3 py-1.5 rounded-md bg-elevated text-on-elevated text-body-sm font-semibold flex items-center gap-1.5">
+            <span>Agent Studio</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-gain"></span>
+          </a>
+          <a href="AIResearch.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">AI Research</a>
+          <a href="PaperTerminal.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">Paper Terminal</a>
+          <a href="RagMemoryExplorer.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">RAG &amp; Memory</a>
+          <a href="RiskEngine.html" class="px-3 py-1.5 rounded-md text-muted hover:text-on-canvas text-body-sm">Risk Engine</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <button id="si-toggle-2d" type="button" class="px-3 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-on-canvas hover:border-cyan/60">2D Precision DAG</button>
+        <button id="si-reset-cam" type="button" class="px-3 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas">Reset Camera</button>
+        <button id="si-sim-btn" type="button" class="px-4 py-1.5 rounded-md bg-cyan text-on-cyan text-body-sm font-semibold">Pause Loop</button>
+      </div>
+    </header>
+
+    <!-- Middle Spatial HUD Layer -->
+    <main class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-md items-start pointer-events-none">
+      <!-- Left HUD: Run Telemetry & Node Focus Selector -->
+      <div class="lg:col-span-3 flex flex-col gap-md pointer-events-auto">
+        <section class="p-5 rounded-xl bg-spatial-hud/95 border border-hairline flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-mono-micro font-mono uppercase tracking-wider text-muted">Active Trace</span>
+            <span class="font-mono text-mono-micro text-warn">HITL GATE</span>
+          </div>
+          <h1 class="font-display text-display-title text-on-canvas">NVDA Proposal <span class="font-mono text-body-md text-cyan">run-409</span></h1>
+          <p class="text-body-sm text-muted">Supervisor Core + 7 differentiated specialists • 1 Strategy–Critic revision • 3.42s</p>
+          <div class="grid grid-cols-2 gap-1.5 pt-xs">
+            <button type="button" data-n="supervisor" class="si-chip px-2.5 py-1.5 rounded-md bg-elevated border border-primary/50 text-body-sm text-on-elevated text-left">Supervisor Core</button>
+            <button type="button" data-n="fundamental" class="si-chip px-2.5 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas text-left">Fundamental</button>
+            <button type="button" data-n="technical" class="si-chip px-2.5 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas text-left">Technical</button>
+            <button type="button" data-n="news" class="si-chip px-2.5 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas text-left">News &amp; NLP</button>
+            <button type="button" data-n="rag" class="si-chip px-2.5 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas text-left">RAG &amp; Memory</button>
+            <button type="button" data-n="strategy" class="si-chip px-2.5 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas text-left">Strategy</button>
+            <button type="button" data-n="critic" class="si-chip px-2.5 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas text-left">Critic Loop</button>
+            <button type="button" data-n="risk" class="si-chip px-2.5 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas text-left">Risk Engine</button>
+          </div>
+        </section>
+
+        <section class="p-4 rounded-xl bg-spatial-hud/95 border border-hairline flex flex-col gap-xs text-body-sm">
+          <p class="font-display text-display-section text-on-canvas">Execution Phases</p>
+          <div class="flex justify-between"><span class="text-muted">1. Parallel Fan-Out</span><span class="font-mono text-cyan">0.84s</span></div>
+          <div class="flex justify-between"><span class="text-muted">2. Qdrant RAG &amp; Episodic</span><span class="font-mono text-teal">0.39s</span></div>
+          <div class="flex justify-between"><span class="text-muted">3. Strategy ↔ Critic Loop</span><span class="font-mono text-warn">1.30s (1 rev)</span></div>
+          <div class="flex justify-between"><span class="text-muted">4. Deterministic Risk Gate</span><span class="font-mono text-gain">0.09s (16/16)</span></div>
+        </section>
+      </div>
+
+      <!-- Center Open Spatial Zone (or 2D Precision DAG Alternative) -->
+      <div class="lg:col-span-5 flex flex-col items-center justify-center">
+        <div id="si-2d-panel" hidden class="w-full p-5 rounded-xl bg-spatial-hud/95 border border-hairline pointer-events-auto flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-display-section text-on-canvas">2D Precision LangGraph DAG</h2>
+            <span class="font-mono text-mono-micro text-muted">ACCESSIBLE / DEBUG VIEW</span>
+          </div>
+          <svg viewBox="0 0 640 360" class="w-full h-auto bg-canvas rounded-lg border border-hairline p-2" role="img" aria-label="2D LangGraph Execution Topology">
+            <g stroke="#27272A" stroke-width="1.5" fill="none">
+              <path d="M320,45 L100,125"></path><path d="M320,45 L245,125"></path><path d="M320,45 L395,125"></path><path d="M320,45 L540,125"></path>
+              <path d="M100,160 L230,225"></path><path d="M245,160 L230,225"></path><path d="M395,160 L230,225"></path><path d="M540,160 L410,225"></path>
+              <path d="M295,245 L355,245" stroke="#FBBF24" stroke-dasharray="4 3"></path>
+              <path d="M410,265 L320,310" stroke="#34D399"></path>
+            </g>
+            <g class="si-chip cursor-pointer" data-n="supervisor"><rect x="255" y="15" width="130" height="32" rx="6" fill="#18181B" stroke="#818CF8"></rect><text x="320" y="35" text-anchor="middle" fill="#F4F4F5" font-size="11">Supervisor Core</text></g>
+            <g class="si-chip cursor-pointer" data-n="fundamental"><rect x="45" y="125" width="110" height="34" rx="6" fill="#111114" stroke="#22D3EE"></rect><text x="100" y="146" text-anchor="middle" fill="#F4F4F5" font-size="11">Fundamental</text></g>
+            <g class="si-chip cursor-pointer" data-n="technical"><rect x="190" y="125" width="110" height="34" rx="6" fill="#111114" stroke="#22D3EE"></rect><text x="245" y="146" text-anchor="middle" fill="#F4F4F5" font-size="11">Technical</text></g>
+            <g class="si-chip cursor-pointer" data-n="news"><rect x="340" y="125" width="110" height="34" rx="6" fill="#111114" stroke="#2DD4BF"></rect><text x="395" y="146" text-anchor="middle" fill="#F4F4F5" font-size="11">News &amp; NLP</text></g>
+            <g class="si-chip cursor-pointer" data-n="rag"><rect x="485" y="125" width="110" height="34" rx="6" fill="#111114" stroke="#2DD4BF"></rect><text x="540" y="146" text-anchor="middle" fill="#F4F4F5" font-size="11">RAG &amp; Memory</text></g>
+            <g class="si-chip cursor-pointer" data-n="strategy"><rect x="165" y="225" width="130" height="36" rx="6" fill="#111114" stroke="#818CF8"></rect><text x="230" y="247" text-anchor="middle" fill="#F4F4F5" font-size="11">Strategy</text></g>
+            <g class="si-chip cursor-pointer" data-n="critic"><rect x="355" y="225" width="110" height="36" rx="6" fill="#111114" stroke="#FBBF24"></rect><text x="410" y="247" text-anchor="middle" fill="#FBBF24" font-size="11">Critic (1 Rev)</text></g>
+            <g class="si-chip cursor-pointer" data-n="risk"><rect x="245" y="310" width="150" height="36" rx="6" fill="#111114" stroke="#34D399"></rect><text x="320" y="332" text-anchor="middle" fill="#34D399" font-size="11">Risk Engine 16/16</text></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right HUD: Contextual Node Inspector -->
+      <aside class="lg:col-span-4 p-6 rounded-xl bg-spatial-hud/95 border border-hairline flex flex-col gap-md pointer-events-auto">
+        <div class="flex items-start justify-between gap-sm pb-3 border-b border-hairline">
+          <div>
+            <p id="si-role" class="text-mono-micro font-mono uppercase tracking-wider text-primary">Central Intelligence Core</p>
+            <h2 id="si-name" class="font-display text-display-title text-on-canvas mt-xs">Supervisor Core</h2>
+          </div>
+          <span id="si-state" class="px-2.5 py-1 rounded-full bg-gain/15 text-gain font-mono text-mono-micro">COMPLETED</span>
+        </div>
+        <p id="si-desc" class="text-body-sm text-muted leading-relaxed">Coordinates parallel specialist fan-out, tracks token/latency budgets, and governs the Strategy–Critic revision loop before deterministic risk gating.</p>
+        <div class="p-3.5 rounded-lg bg-canvas border border-hairline">
+          <p class="text-mono-micro font-mono text-muted uppercase mb-1.5">Execution Payload</p>
+          <pre id="si-json" class="font-mono text-mono-micro text-cyan overflow-x-auto whitespace-pre-wrap">{
+  &#34;run_id&#34;: &#34;run-409&#34;,
+  &#34;parallel_fanout&#34;: [&#34;fundamental&#34;, &#34;technical&#34;, &#34;news&#34;, &#34;rag&#34;],
+  &#34;critic_revisions&#34;: 1,
+  &#34;status&#34;: &#34;AWAITING_HITL&#34;
+}</pre>
+        </div>
+        <div class="flex items-center justify-between pt-xs text-body-sm">
+          <span class="text-muted">Click any 3D node to focus camera</span>
+          <a href="PortfolioOverview.html#approvals" class="font-mono text-mono-micro text-gain hover:underline">Review HITL Gate →</a>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Floating Bottom Telemetry Legend -->
+    <footer class="relative z-10 px-5 py-2.5 rounded-xl bg-spatial-hud/95 border border-hairline flex flex-wrap items-center justify-between gap-md text-body-sm">
+      <div class="flex flex-wrap items-center gap-md">
+        <span class="text-primary">● Supervisor Core (GLSL Fresnel)</span>
+        <span class="text-cyan">● Parallel Specialists</span>
+        <span class="text-teal">● RAG &amp; Memory</span>
+        <span class="text-warn">● Strategy ↔ Critic Loop</span>
+        <span class="text-gain">● Deterministic Risk Gate</span>
+      </div>
+      <span id="si-webgl-status" class="font-mono text-mono-micro text-muted">HDRI PBR + Custom GLSL Active</span>
+    </footer>
+  </div>
+
+  <script>
+    function initAgentStudio3D() {
+      const NODES = {
+        supervisor: { role: 'Central Intelligence Core', name: 'Supervisor Core', state: 'COMPLETED', pos: [0, 0.3, 0], desc: 'Coordinates parallel specialist fan-out, tracks token/latency budgets, and governs the Strategy–Critic revision loop before deterministic risk gating.', json: '{\n  "run_id": "run-409",\n  "parallel_fanout": ["fundamental", "technical", "news", "rag"],\n  "critic_revisions": 1,\n  "status": "AWAITING_HITL"\n}' },
+        fundamental: { role: 'Specialist • FMP (Mock)', name: 'Fundamental Analyst', state: 'COMPLETED', pos: [-3.1, 1.1, 1.2], desc: 'Analyzed NVDA 10-Q: Data center revenue +94% YoY, 74.6% gross margin, 34.2x forward P/E.', json: '{\n  "rev_yoy": "+94%",\n  "gross_margin": 0.746,\n  "signal": "BULLISH"\n}' },
+        technical: { role: 'Specialist • Momentum', name: 'Technical Analyst', state: 'COMPLETED', pos: [-1.4, 1.5, -2.4], desc: 'Price holds above 20/50/200 DMA. RSI(14) at 61.4 with +28% relative breakout volume.', json: '{\n  "rsi_14": 61.4,\n  "trend": "UPTREND",\n  "support": 132.10\n}' },
+        news: { role: 'Specialist • NLP', name: 'News & Sentiment', state: 'COMPLETED', pos: [1.6, 1.4, -2.3], desc: 'Parsed 14 simulated headlines. Weighted sentiment +0.68 (uncalibrated).', json: '{\n  "articles": 14,\n  "sentiment": 0.68,\n  "status": "OK"\n}' },
+        rag: { role: 'Qdrant Vector + Episodic', name: 'RAG & Memory', state: 'COMPLETED', pos: [3.2, 0.9, 1.1], desc: 'Retrieved 6 filing chunks (top cosine 0.914) and 2 episodic NVDA trade reflections.', json: '{\n  "chunks": 6,\n  "episodes": 2,\n  "top_sim": 0.914\n}' },
+        strategy: { role: 'Generator', name: 'Strategy Proposer', state: 'REVISED', pos: [-1.6, -1.3, 1.6], desc: 'Synthesized BUY 120 NVDA @ $138.40 limit order after Critic sizing revision.', json: '{\n  "action": "BUY",\n  "qty": 120,\n  "limit": 138.40\n}' },
+        critic: { role: 'Verification Loop', name: 'Critic Agent', state: '1 REVISION', pos: [1.6, -1.3, 1.6], desc: 'Flagged initial 180-share sizing for Tech cap proximity; enforced reduction to 120 shares.', json: '{\n  "revision_count": 1,\n  "confidence": 0.74,\n  "confidence_note": "uncalibrated"\n}' },
+        risk: { role: 'Non-LLM Policy Gate', name: 'Deterministic Risk Engine', state: '16/16 PASS', pos: [0, -2.3, 0.2], desc: '16/16 deterministic rules passed. Cash buffer 23.5% > 10% min. Paper-only guard verified.', json: '{\n  "checks": "16/16",\n  "override_allowed": false,\n  "decision": "PASS"\n}' }
+      };
+
+      const canvas = document.getElementById('si-studio-canvas');
+      if (typeof THREE === 'undefined') return;
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x07080C);
+      scene.fog = new THREE.FogExp2(0x07080C, 0.045);
+
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      let camTarget = new THREE.Vector3(0, 0, 0);
+      let desiredTarget = new THREE.Vector3(0, 0, 0);
+      let spherical = { theta: 0.25, phi: 1.32, radius: 9.2 };
+      let desiredRadius = 9.2;
+
+      // Studio Hemisphere, Key, Rim & Core Point Lights
+      scene.add(new THREE.HemisphereLight(0x22d3ee, 0x0b0d14, 0.75));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+      const keyLight = new THREE.DirectionalLight(0x22d3ee, 1.8); keyLight.position.set(5, 7, 5); scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x818cf8, 1.4); rimLight.position.set(-6, -2, -5); scene.add(rimLight);
+      const corePoint = new THREE.PointLight(0x2dd4bf, 2.2, 16); corePoint.position.set(0, 0.5, 0); scene.add(corePoint);
+
+      // Subtle Spatial Reference Grid (Architectural depth)
+      const grid = new THREE.GridHelper(22, 44, 0x1e293b, 0x11131a);
+      grid.position.y = -3.4;
+      scene.add(grid);
+
+      // Custom GLSL Shader for Supervisor Central Intelligence Core
+      const coreUniforms = {
+        uTime: { value: 0 },
+        uColorA: { value: new THREE.Color(0x818cf8) },
+        uColorB: { value: new THREE.Color(0x22d3ee) }
+      };
+      const coreShaderMat = new THREE.ShaderMaterial({
+        uniforms: coreUniforms,
+        transparent: true,
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          varying vec3 vPos;
+          uniform float uTime;
+          void main() {
+            vPos = position;
+            float pulse = sin(position.x * 4.0 + uTime * 2.2) * cos(position.y * 4.0 - uTime * 1.8) * 0.04;
+            vec3 displaced = position + normal * pulse;
+            vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
+            vNormal = normalize(normalMatrix * normal);
+            vViewPos = -mvPosition.xyz;
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          varying vec3 vPos;
+          uniform float uTime;
+          uniform vec3 uColorA;
+          uniform vec3 uColorB;
+          void main() {
+            vec3 viewDir = normalize(vViewPos);
+            float fresnel = pow(1.0 - max(dot(viewDir, vNormal), 0.0), 2.4);
+            float wave = 0.5 + 0.5 * sin(vPos.y * 6.0 - uTime * 2.5);
+            vec3 col = mix(uColorA, uColorB, fresnel * 0.8 + wave * 0.25);
+            gl_FragColor = vec4(col * (0.75 + fresnel * 1.2), 0.88);
+          }
+        `
+      });
+
+      const nodeMeshes = {};
+      const pickables = [];
+      const animatedParts = [];
+
+      // Build Central Supervisor Intelligence Core (Multi-layered GLSL + Glass Shell + Gyroscopic Rings)
+      const supGroup = new THREE.Group();
+      supGroup.position.set(...NODES.supervisor.pos);
+      const innerCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.52, 4), coreShaderMat);
+      innerCore.userData = { key: 'supervisor' };
+      supGroup.add(innerCore);
+      pickables.push(innerCore);
+
+      const glassShell = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.76, 1),
+        new THREE.MeshPhysicalMaterial({ color: 0xa5b4fc, metalness: 0.15, roughness: 0.08, transparent: true, opacity: 0.38, clearcoat: 1.0, envMapIntensity: 1.8 })
+      );
+      supGroup.add(glassShell);
+      const cage = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.79, 1),
+        new THREE.MeshBasicMaterial({ color: 0x818cf8, wireframe: true, transparent: true, opacity: 0.35 })
+      );
+      supGroup.add(cage);
+
+      const ring1 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.05, 0.018, 12, 64),
+        new THREE.MeshPhysicalMaterial({ color: 0x22d3ee, metalness: 0.85, roughness: 0.15, clearcoat: 1.0 })
+      );
+      ring1.rotation.x = Math.PI / 3;
+      supGroup.add(ring1);
+      const ring2 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.22, 0.014, 12, 64),
+        new THREE.MeshPhysicalMaterial({ color: 0x818cf8, metalness: 0.85, roughness: 0.15, clearcoat: 1.0 })
+      );
+      ring2.rotation.y = Math.PI / 4;
+      supGroup.add(ring2);
+      animatedParts.push({ obj: ring1, rx: 0.004, ry: 0.006 });
+      animatedParts.push({ obj: ring2, rx: -0.005, ry: 0.003 });
+      scene.add(supGroup);
+      nodeMeshes.supervisor = supGroup;
+
+      // Helper for Differentiated Specialist Multi-Part Nodes
+      function buildSpecialist(key, pos, colHex, type) {
+        const g = new THREE.Group();
+        g.position.set(...pos);
+        const pbrMat = new THREE.MeshPhysicalMaterial({ color: colHex, metalness: 0.65, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 1.5 });
+        const glassMat = new THREE.MeshPhysicalMaterial({ color: colHex, metalness: 0.15, roughness: 0.1, transparent: true, opacity: 0.5, clearcoat: 1.0, envMapIntensity: 1.8 });
+
+        let hitTarget;
+        if (type === 'fundamental') {
+          // Stacked ledger plates
+          for (let i = -1; i <= 1; i++) {
+            const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08, 6), i === 0 ? glassMat : pbrMat);
+            plate.position.y = i * 0.16;
+            g.add(plate);
+            if (i === 0) hitTarget = plate;
+          }
+        } else if (type === 'technical') {
+          // Precision wavelet torus + core
+          hitTarget = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), pbrMat);
+          g.add(hitTarget);
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.025, 12, 48), pbrMat);
+          halo.rotation.x = Math.PI / 2.4;
+          g.add(halo);
+          animatedParts.push({ obj: halo, rx: 0, ry: 0.01 });
+        } else if (type === 'news') {
+          // Dual-hemisphere signal dish
+          hitTarget = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 24), glassMat);
+          g.add(hitTarget);
+          const dish = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.02, 10, 40), pbrMat);
+          dish.rotation.y = Math.PI / 3;
+          g.add(dish);
+          animatedParts.push({ obj: dish, rx: 0.008, ry: 0.005 });
+        } else if (type === 'rag') {
+          // Crystalline octahedron + inner glowing crystal
+          hitTarget = new THREE.Mesh(new THREE.OctahedronGeometry(0.44, 0), glassMat);
+          g.add(hitTarget);
+          const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), pbrMat);
+          g.add(inner);
+          animatedParts.push({ obj: inner, rx: 0.005, ry: 0.012 });
+        } else if (type === 'strategy') {
+          // Twin-ring synthesizer
+          hitTarget = new THREE.Mesh(new THREE.DodecahedronGeometry(0.34, 0), pbrMat);
+          g.add(hitTarget);
+          const r = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.02, 10, 40), glassMat);
+          r.rotation.x = Math.PI / 3;
+          g.add(r);
+          animatedParts.push({ obj: r, rx: 0.007, ry: -0.006 });
+        } else if (type === 'critic') {
+          // Counter-rotating amber verification caliper
+          hitTarget = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 0), pbrMat);
+          g.add(hitTarget);
+          const cal = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.025, 10, 36, Math.PI * 1.4), pbrMat);
+          g.add(cal);
+          animatedParts.push({ obj: cal, rx: 0, ry: -0.015 });
+        } else if (type === 'risk') {
+          // Deterministic hexagonal containment shield
+          hitTarget = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.46, 6), pbrMat);
+          g.add(hitTarget);
+          const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.52, 6, 1, true), new THREE.MeshBasicMaterial({ color: 0x34d399, wireframe: true, transparent: true, opacity: 0.5 }));
+          g.add(shield);
+        }
+
+        hitTarget.userData = { key };
+        pickables.push(hitTarget);
+        scene.add(g);
+        nodeMeshes[key] = g;
+      }
+
+      buildSpecialist('fundamental', NODES.fundamental.pos, 0x22d3ee, 'fundamental');
+      buildSpecialist('technical', NODES.technical.pos, 0x22d3ee, 'technical');
+      buildSpecialist('news', NODES.news.pos, 0x2dd4bf, 'news');
+      buildSpecialist('rag', NODES.rag.pos, 0x2dd4bf, 'rag');
+      buildSpecialist('strategy', NODES.strategy.pos, 0x818cf8, 'strategy');
+      buildSpecialist('critic', NODES.critic.pos, 0xfbbf24, 'critic');
+      buildSpecialist('risk', NODES.risk.pos, 0x34d399, 'risk');
+
+      // Custom GLSL Animated Spline Pathways (TubeGeometry + directional energy pulse shader)
+      const pathUniformsList = [];
+      function buildPathway(fromKey, toKey, colorHex, speed, archY) {
+        const p1 = new THREE.Vector3(...NODES[fromKey].pos);
+        const p2 = new THREE.Vector3(...NODES[toKey].pos);
+        const mid = p1.clone().lerp(p2, 0.5);
+        mid.y += archY;
+        const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+        const tubeGeo = new THREE.TubeGeometry(curve, 36, 0.022, 8, false);
+        const u = { uTime: { value: 0 }, uColor: { value: new THREE.Color(colorHex) }, uSpeed: { value: speed } };
+        pathUniformsList.push(u);
+        const mat = new THREE.ShaderMaterial({
+          uniforms: u,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `
+            varying vec2 vUv;
+            uniform float uTime;
+            uniform vec3 uColor;
+            uniform float uSpeed;
+            void main() {
+              float t = fract(vUv.x * 2.0 - uTime * uSpeed);
+              float pulse = smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.25, 0.55, t));
+              float alpha = 0.16 + pulse * 0.84;
+              gl_FragColor = vec4(uColor * (0.7 + pulse * 0.9), alpha);
+            }
+          `
+        });
+        scene.add(new THREE.Mesh(tubeGeo, mat));
+      }
+
+      buildPathway('supervisor', 'fundamental', 0x22d3ee, 0.55, 0.45);
+      buildPathway('supervisor', 'technical', 0x22d3ee, 0.62, 0.55);
+      buildPathway('supervisor', 'news', 0x2dd4bf, 0.50, 0.55);
+      buildPathway('supervisor', 'rag', 0x2dd4bf, 0.68, 0.45);
+      buildPathway('fundamental', 'strategy', 0x818cf8, 0.45, -0.2);
+      buildPathway('technical', 'strategy', 0x818cf8, 0.48, -0.2);
+      buildPathway('news', 'strategy', 0x818cf8, 0.42, -0.2);
+      buildPathway('rag', 'critic', 0x2dd4bf, 0.52, -0.2);
+      buildPathway('strategy', 'critic', 0xfbbf24, 0.85, 0.35);
+      buildPathway('critic', 'strategy', 0xfbbf24, -0.85, -0.35);
+      buildPathway('critic', 'risk', 0x34d399, 0.70, -0.15);
+
+      function focusNode(key) {
+        const d = NODES[key];
+        if (!d) return;
+        document.getElementById('si-role').textContent = d.role;
+        document.getElementById('si-name').textContent = d.name;
+        document.getElementById('si-state').textContent = d.state;
+        document.getElementById('si-desc').textContent = d.desc;
+        document.getElementById('si-json').textContent = d.json;
+        desiredTarget.set(d.pos[0] * 0.45, d.pos[1] * 0.45, d.pos[2] * 0.45);
+        desiredRadius = key === 'supervisor' ? 9.2 : 7.4;
+        document.querySelectorAll('.si-chip').forEach(c => {
+          const active = c.getAttribute('data-n') === key;
+          if (c.tagName === 'BUTTON') {
+            c.className = active
+              ? 'si-chip px-2.5 py-1.5 rounded-md bg-elevated border border-primary/50 text-body-sm text-on-elevated text-left'
+              : 'si-chip px-2.5 py-1.5 rounded-md bg-canvas border border-hairline text-body-sm text-muted hover:text-on-canvas text-left';
+          }
+        });
+      }
+
+      document.querySelectorAll('.si-chip').forEach(c => {
+        c.addEventListener('click', () => focusNode(c.getAttribute('data-n')));
+      });
+
+      const p2 = document.getElementById('si-2d-panel');
+      document.getElementById('si-toggle-2d').addEventListener('click', () => { p2.hidden = !p2.hidden; });
+      document.getElementById('si-reset-cam').addEventListener('click', () => {
+        desiredTarget.set(0, 0, 0); desiredRadius = 9.2; spherical.theta = 0.25; spherical.phi = 1.32;
+      });
+
+      let simActive = true;
+      document.getElementById('si-sim-btn').addEventListener('click', (e) => {
+        simActive = !simActive;
+        e.target.textContent = simActive ? 'Pause Loop' : 'Resume Loop';
+      });
+
+      // Orbit & Raycast
+      let dragging = false, px = 0, py = 0;
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+      canvas.addEventListener('mousedown', (e) => { dragging = true; px = e.clientX; py = e.clientY; });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        spherical.theta -= (e.clientX - px) * 0.006;
+        spherical.phi = Math.max(0.4, Math.min(2.6, spherical.phi - (e.clientY - py) * 0.005));
+        px = e.clientX; py = e.clientY;
+      });
+      canvas.addEventListener('wheel', (e) => {
+        desiredRadius = Math.max(4.5, Math.min(14, desiredRadius + e.deltaY * 0.005));
+      }, { passive: true });
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(pickables);
+        if (hits.length > 0 && hits[0].object.userData.key) focusNode(hits[0].object.userData.key);
+      });
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = clock.getDelta();
+        if (simActive && !reduceMotion) {
+          coreUniforms.uTime.value += dt;
+          pathUniformsList.forEach(u => { u.uTime.value += dt; });
+          animatedParts.forEach(p => { p.obj.rotation.x += p.rx; p.obj.rotation.y += p.ry; });
+          if (!dragging) spherical.theta += 0.0012;
+        }
+        camTarget.lerp(desiredTarget, 0.08);
+        spherical.radius += (desiredRadius - spherical.radius) * 0.08;
+        camera.position.set(
+          camTarget.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta),
+          camTarget.y + spherical.radius * Math.cos(spherical.phi),
+          camTarget.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta)
+        );
+        camera.lookAt(camTarget);
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+    if (document.readyState === 'complete') initAgentStudio3D();
+    else window.addEventListener('load', initAgentStudio3D);
+  </script>
+
+
+</body></html>

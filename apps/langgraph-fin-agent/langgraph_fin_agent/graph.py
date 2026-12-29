@@ -12,11 +12,10 @@ from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from .config import Settings
 from .budgets import ToolBudget, active_tool_budget
@@ -72,7 +71,10 @@ class RouteResponse(BaseModel):
         "Reflection_Agent",
         "Portfolio_History_Agent",
     ]
-    tasks: tuple[Literal["technical", "news"], ...] = ()
+    tasks: tuple[Literal["technical", "news"], ...] = Field(
+        default=(),
+        description="Only for Analysis_Batch: unique technical/news tasks. For every other next value, return an empty array.",
+    )
 
     @model_validator(mode="after")
     def valid_tasks(self):
@@ -85,15 +87,15 @@ class RouteResponse(BaseModel):
 
 
 def create_model(settings=None):
-    """Construct configured OpenAI model explicitly; callers can inject other chat models."""
+    """Use NVIDIA Nemotron for live reasoning, or the explicit offline test model."""
     settings = settings or Settings.from_env()
     if settings.llm_provider == "mock":
         from .mock_model import MockResearchModel
 
         return MockResearchModel()
-    return ChatOpenAI(
-        model=settings.model, timeout=settings.node_timeout, max_retries=0
-    )
+    from .providers.nvidia import create_nvidia_model
+
+    return create_nvidia_model(settings)
 
 
 def remaining(state, settings):
@@ -178,7 +180,7 @@ async def supervisor_agent(state, model, settings):
             MessagesPlaceholder(variable_name="messages"),
             (
                 "system",
-                "Select the next worker or FINISH. Allowed: {options}. Explicit analysis scope: {scope}.",
+                "Select the next worker or FINISH. Allowed: {options}. Explicit analysis scope: {scope}. Return tasks=[] for every next value except Analysis_Batch; for Analysis_Batch choose unique technical/news tasks.",
             ),
         ]
     ).partial(options=str(OPTIONS), members=", ".join(MEMBERS))

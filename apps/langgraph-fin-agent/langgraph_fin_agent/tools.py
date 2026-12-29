@@ -37,6 +37,10 @@ def build_tools(
         )
     )
     web_reader = web_reader if web_reader is not None else WebReader(settings)
+    if isinstance(provider, FMPProvider):
+        from .providers.issuer import IssuerFallbackProvider
+
+        provider = IssuerFallbackProvider(provider, settings)
 
     async def outcome(stage, call):
         budget = active_tool_budget.get()

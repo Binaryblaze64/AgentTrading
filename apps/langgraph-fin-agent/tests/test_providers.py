@@ -25,7 +25,8 @@ async def test_fmp_header_provenance_and_decimal():
     def handle(request):
         assert request.headers["apikey"] == "private-key"
         assert "private-key" not in str(request.url)
-        assert request.url.path == "/api/v3/income-statement/DEMO"
+        assert request.url.path == "/stable/income-statement"
+        assert request.url.params["symbol"] == "DEMO"
         assert request.url.params["period"] == "quarter"
         return httpx.Response(
             200,
@@ -64,6 +65,20 @@ async def test_transient_retry(status):
     result = await provider(handle).fetch("quote-short", "DEMO")
     assert result.records[0]["price"] == 1
     assert len(calls) == 2
+
+
+async def test_stable_screener_preserves_tool_name_and_filters():
+    def handle(request):
+        assert request.url.path == "/stable/company-screener"
+        assert request.url.params["marketCapMoreThan"] == "1000000"
+        assert "apikey" not in request.url.params
+        return httpx.Response(200, json=[{"symbol": "DEMO", "marketCap": 2000000}])
+
+    result = await provider(handle).fetch(
+        "stock-screener", params={"marketCapMoreThan": 1000000}
+    )
+    assert result.kind == "stock-screener"
+    assert "company-screener" in result.source
 
 
 @pytest.mark.parametrize("status", [401, 403, 404, 302])

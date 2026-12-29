@@ -1,5 +1,17 @@
 # Phase 1A migration plan
 
+## Supplied frontend design integration
+
+Existing uncommitted Phase 6 work and all supplied design exports were preserved before edits. `.migration-backups/frontend-20261228-194447.zip` contains 104 byte-verified allowlisted files. All 10 design HTML/screenshots, 54 prior application Python files other than the two intentionally extended API modules, and the existing pyproject/uv.lock are byte-identical. The static frontend is additive and packaged in the Python wheel; no database migration, frontend runtime dependency or separate frontend server is required. Streamlit remains available; `/ui` is the new browser entry point. No commit/push. See [DESIGN_FRONTEND.md](DESIGN_FRONTEND.md).
+
+## Phase 6 delivery update
+
+Phase 6 began from a clean working tree. `.migration-backups/phase6-20261227-190955.zip` contains 101 allowlisted files and a base-commit manifest, byte-verified before changes. No original application modules or reference-app files were modified. Final checks verified 69 original source/reference files byte-for-byte and 16 legacy/license files against HEAD after line-ending normalization.
+
+New api/ and dashboard modules wrap existing graph, memory, retrieval and trading services. The optional web extra adds 21 locked packages overall, with no existing version upgrades. The only prior test change increases the successful mock rewrite's time allowance from 20 ms to 1 s while retaining the 20 ms deliberate-timeout test. README, environment, CI and documentation were extended.
+
+API storage is new and versioned separately; existing CLI storage requires no migration. Use a dedicated deployment directory with a fixed account/backend and do not run multiple API workers against it. Research interrupted by restart requires explicit resume; order reconciliation remains an explicit operator action through Phase 2. No commit, push or Phase 7 implementation. See [setup and recovery](BACKEND_AND_DASHBOARD.md).
+
 ## Phase 5 delivery update
 
 Phase 5 was implemented after a clean baseline and a byte-verified backup of 92 allowlisted files at `.migration-backups/phase5-20261227-120104.zip`. Persistence is opt-in: ordinary queries and interactive/evaluation modes retain their prior in-memory behavior. Install the memory extra (or all extras), then select a memory directory, account namespace and session explicitly.

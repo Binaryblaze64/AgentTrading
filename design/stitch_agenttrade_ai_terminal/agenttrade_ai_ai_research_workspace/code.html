@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentTrade AI — AI Research Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090B',
+        'on-canvas': '#F4F4F5',
+        'surface': '#111114',
+        'on-surface': '#F4F4F5',
+        'elevated': '#18181B',
+        'on-elevated': '#F4F4F5',
+        'hairline': '#27272A',
+        'muted': '#A1A1AA',
+        'primary': '#818CF8',
+        'on-primary': '#09090B',
+        'cyan': '#22D3EE',
+        'on-cyan': '#09090B',
+        'teal': '#2DD4BF',
+        'on-teal': '#09090B',
+        'gain': '#34D399',
+        'on-gain': '#09090B',
+        'warn': '#FBBF24',
+        'on-warn': '#09090B',
+        'loss': '#FB7185',
+        'on-loss': '#09090B',
+        'spatial-void': '#07080C',
+        'spatial-hud': '#12141A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-hero': ['2.75rem', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-title': ['1.375rem', { lineHeight: '1.25', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-section': ['1rem', { lineHeight: '1.35', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['0.875rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.75rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'mono-data': ['0.8125rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'mono-micro': ['0.75rem', { lineHeight: '1.35', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'camera': '650ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0, 0, 1)',
+        'camera': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Obsidian Intelligence Slim Desktop Rail -->
+    <aside class="w-full lg:w-60 shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-hairline flex flex-col justify-between">
+      <div class="p-5 flex flex-col gap-7">
+        <div class="flex items-center justify-between">
+          <a href="PortfolioOverview.html" class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-md bg-gradient-to-br from-primary to-cyan text-canvas font-display font-bold text-body-md flex items-center justify-center">AT</span>
+            <div>
+              <p class="font-display font-semibold text-body-md text-on-surface tracking-tight">AgentTrade</p>
+              <p class="text-body-sm text-muted">Obsidian OS</p>
+            </div>
+          </a>
+          <span class="px-1.5 py-0.5 rounded-sm bg-elevated border border-hairline font-mono text-mono-micro text-muted">⌘K</span>
+        </div>
+
+        <nav aria-label="Primary workspace" class="flex flex-col gap-xs">
+          <p class="px-2.5 pb-1 text-mono-micro font-medium uppercase tracking-wider text-muted">Workspace</p>
+          <a href="PortfolioOverview.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+            <span>Portfolio Overview</span>
+          </a>
+          <a href="AgentStudio.html" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+              <span>Agent Studio</span>
+            </span>
+            <span class="w-2 h-2 rounded-full bg-gain" aria-label="Live run active"></span>
+          </a>
+          <a href="AIResearch.html" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md bg-elevated text-on-elevated border border-hairline text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px] text-cyan" aria-hidden="true">auto_awesome</span>
+            <span>AI Research</span>
+          </a>
+          <a href="PaperTerminal.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">candlestick_chart</span>
+            <span>Paper Terminal</span>
+          </a>
+          <a href="RagMemoryExplorer.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">neurology</span>
+            <span>RAG &amp; Memory</span>
+          </a>
+
+          <p class="px-2.5 pt-4 pb-1 text-mono-micro font-medium uppercase tracking-wider text-muted">Governance</p>
+          <a href="PortfolioOverview.html#approvals" class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+              <span>Approvals</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-warn/15 text-warn font-mono text-mono-micro">2</span>
+          </a>
+          <a href="RiskEngine.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-muted hover:text-on-surface hover:bg-elevated/60 text-body-md font-medium">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield</span>
+            <span>Risk Engine</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-hairline flex flex-col gap-sm text-body-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-muted">Execution Mode</span>
+          <span class="font-mono text-teal">PAPER ONLY</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-muted">Kill Switch</span>
+          <span class="font-mono text-gain">DISARMED</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="px-8 py-4 border-b border-hairline bg-canvas flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <h1 class="font-display text-display-title text-on-canvas">AI Research Workspace</h1>
+          <span class="px-2.5 py-1 rounded-full bg-surface border border-hairline font-mono text-mono-micro text-cyan">NVDA • run-409</span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <select id="res-ticker" aria-label="Select ticker" onchange="switchTicker(this.value)" class="px-3 py-1.5 rounded-md bg-elevated border border-hairline text-body-sm font-mono text-on-elevated">
+            <option value="NVDA">NVDA — NVIDIA Corp</option>
+            <option value="MSFT">MSFT — Microsoft Corp</option>
+            <option value="AVGO">AVGO — Broadcom Inc</option>
+          </select>
+          <a href="AgentStudio.html" class="px-4 py-1.5 rounded-md bg-on-canvas text-canvas text-body-sm font-semibold hover:bg-on-canvas/90">Inspect 3D Trace</a>
+        </div>
+      </header>
+
+      <main class="p-8 flex flex-col gap-lg">
+        <!-- Synthesis Banner -->
+        <section class="p-lg rounded-xl bg-gradient-to-r from-elevated to-surface border border-hairline flex flex-wrap items-center justify-between gap-lg">
+          <div class="flex flex-col gap-xs max-w-2xl">
+            <div class="flex items-center gap-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-gain/15 text-gain font-mono text-mono-micro">BULLISH THESIS</span>
+              <span class="font-mono text-mono-micro text-muted">Confidence: 0.74 (Uncalibrated)</span>
+            </div>
+            <h2 id="res-headline" class="font-display text-display-title text-on-surface">NVIDIA (NVDA) — Post-Earnings Momentum &amp; Margin Expansion</h2>
+            <p id="res-sub" class="text-body-md text-muted">Strategy Proposer + Critic converged on BUY 120 NVDA @ $138.40 limit after 1 sizing revision.</p>
+          </div>
+          <div class="flex items-center gap-md">
+            <a href="RagMemoryExplorer.html" class="px-3.5 py-2 rounded-md bg-surface border border-hairline text-body-sm text-teal hover:border-teal/50">6 RAG Citations →</a>
+            <a href="PortfolioOverview.html#approvals" class="px-4 py-2 rounded-md bg-gain/15 border border-gain/30 text-body-sm font-semibold text-gain">Go to HITL Gate</a>
+          </div>
+        </section>
+
+        <!-- 3 Specialist Reports -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+          <article class="p-lg rounded-xl bg-surface border border-hairline flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-display-section text-on-surface">Fundamental Analyst</h3>
+              <span class="font-mono text-mono-micro text-cyan">0.84s</span>
+            </div>
+            <div class="grid grid-cols-2 gap-sm p-3 rounded-lg bg-canvas border border-hairline font-mono text-mono-micro">
+              <div><span class="text-muted block">Rev YoY</span><span class="text-gain text-mono-data">+94.0%</span></div>
+              <div><span class="text-muted block">Gross Margin</span><span class="text-on-surface text-mono-data">74.6%</span></div>
+              <div><span class="text-muted block">Fwd P/E</span><span class="text-on-surface text-mono-data">34.2x</span></div>
+              <div><span class="text-muted block">FCF Margin</span><span class="text-gain text-mono-data">51.8%</span></div>
+            </div>
+            <p class="text-body-sm text-muted leading-relaxed">Mock FMP fundamentals confirm hyperscale CapEx acceleration. Blackwell ramp supports FY27 gross margin durability above 73%.</p>
+          </article>
+
+          <article class="p-lg rounded-xl bg-surface border border-hairline flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-display-section text-on-surface">Technical Analyst</h3>
+              <span class="font-mono text-mono-micro text-cyan">0.52s</span>
+            </div>
+            <div class="grid grid-cols-2 gap-sm p-3 rounded-lg bg-canvas border border-hairline font-mono text-mono-micro">
+              <div><span class="text-muted block">RSI (14)</span><span class="text-cyan text-mono-data">61.4</span></div>
+              <div><span class="text-muted block">20D / 50D</span><span class="text-gain text-mono-data">ABOVE</span></div>
+              <div><span class="text-muted block">Support</span><span class="text-on-surface text-mono-data">$132.10</span></div>
+              <div><span class="text-muted block">Rel Vol</span><span class="text-gain text-mono-data">1.28x</span></div>
+            </div>
+            <p class="text-body-sm text-muted leading-relaxed">Clean post-earnings consolidation breakout above $136.50 pivot with institutional accumulation volume.</p>
+          </article>
+
+          <article class="p-lg rounded-xl bg-surface border border-hairline flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-display-section text-on-surface">News &amp; Sentiment</h3>
+              <span class="font-mono text-mono-micro text-teal">0.71s</span>
+            </div>
+            <div class="grid grid-cols-2 gap-sm p-3 rounded-lg bg-canvas border border-hairline font-mono text-mono-micro">
+              <div><span class="text-muted block">Articles</span><span class="text-on-surface text-mono-data">14</span></div>
+              <div><span class="text-muted block">Sentiment</span><span class="text-gain text-mono-data">+0.68</span></div>
+              <div><span class="text-muted block">Guidance Tone</span><span class="text-teal text-mono-data">CONSTRUCTIVE</span></div>
+              <div><span class="text-muted block">Calibration</span><span class="text-warn text-mono-data">RAW</span></div>
+            </div>
+            <p class="text-body-sm text-muted leading-relaxed">Simulated headline NLP notes strong hyperscaler demand commentary; supply-chain lead times remain the primary risk factor.</p>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const TICKER_DATA = {
+      NVDA: { h: 'NVIDIA (NVDA) — Post-Earnings Momentum & Margin Expansion', s: 'Strategy Proposer + Critic converged on BUY 120 NVDA @ $138.40 limit after 1 sizing revision.' },
+      MSFT: { h: 'Microsoft (MSFT) — Azure AI Capacity & Enterprise Renewal', s: 'Hold thesis maintained. Existing 440 shares (18.3% weight) within target allocation.' },
+      AVGO: { h: 'Broadcom (AVGO) — Custom Silicon Proposal (Risk Blocked)', s: 'Strategy proposed BUY 85 AVGO @ $239.50, but Deterministic Risk Engine blocked due to 54.3% Tech sector cap.' }
+    };
+    function switchTicker(t) {
+      const d = TICKER_DATA[t];
+      if (!d) return;
+      document.getElementById('res-headline').textContent = d.h;
+      document.getElementById('res-sub').textContent = d.s;
+    }
+  </script>
+
+
+</body></html>

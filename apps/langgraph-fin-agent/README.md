@@ -1,5 +1,17 @@
 # AgentTrade AI: modernized Relari LangGraph financial assistant
 
+## Frontend from the supplied designs
+
+The connected dark browser workspace is served by the API at **http://127.0.0.1:8000/ui**. It implements Paper Terminal, AI Research, spatial Agent Studio, RAG & Memory, Risk Engine, Portfolio and Human Approvals. For an offline start, run `uv run --no-sync python -m langgraph_fin_agent.api --demo --port 8000`, then open `/ui` and enter the temporary token shown in the terminal. No frontend build or second server is required. Configured launches without `--demo` require `AGENTTRADE_WEB_PRINCIPALS`. Streamlit remains available.
+
+See [the design integration guide](../../docs/DESIGN_FRONTEND.md) for screen mappings, workflows, screenshots and verification. Your original files under `design/` are unchanged.
+
+## Phase 6: authenticated backend and dashboard
+
+FastAPI now exposes persistent research, observable activity, document ingestion, portfolio/history and explicit human review through an application-service boundary. Streamlit uses this API for its research workspace, portfolio chart and separate approve/execute controls. Original dynamic routing, tools, memory and trading safeguards are unchanged.
+
+Install `uv sync --locked --all-extras`, configure server-issued credentials, then launch the API and dashboard on loopback. Follow the [backend/dashboard runbook](../../docs/BACKEND_AND_DASHBOARD.md) for exact setup, permissions, endpoints, screenshots and recovery limits. No backtesting or evaluation results are introduced in this phase.
+
 ## Phase 5: persistent memory and advisory reflections
 
 Opt into scoped SQLite research checkpoints and historical episodes with `--memory-dir data/memory --memory-account demo --session learning-1`. The dynamic supervisor can recall past research, reflect on recorded outcomes and read captured portfolio history. Trading approval/execution remains exclusively in the unchanged Phase 2 service.
@@ -83,13 +95,13 @@ uv run --no-sync python -m langgraph_fin_agent.main --help
 `uv.lock` is the active lock. `poetry.lock` is retained unchanged for historical recovery and does not describe the modern manifest. Use the verified local backup or Git baseline for the matching legacy manifest.
 
 ## Interactive research
-Set OPENAI_API_KEY and FMP_API_KEY privately, using .env.example as a guide. Then:
+Set NVIDIA_API_KEY and FMP_API_KEY privately, using .env.example as a guide. Then:
 ```powershell
 uv run --no-sync python -m langgraph_fin_agent.main --interactive
 ```
-This invokes external services and can incur charges. AGENTTRADE_MODEL optionally overrides gpt-4o-mini. The financial tool and webpage APIs are unchanged and have not been verified against live services. Webpage reading is not search. Provider hardening, typed evidence, safe errors and execution budgets are Phase 1C work; this remains a local educational example.
+Live reasoning uses only NVIDIA `nvidia/nemotron-3.5-super-vl-120b-a12b`, with no provider fallback. External services can incur charges. Existing financial and webpage tools remain available; webpage reading is not search. For the connected frontend with Nemotron and mock financial/broker data, follow [NVIDIA setup](../../docs/NVIDIA_NEMOTRON.md) and launch `uv run --no-sync python -m langgraph_fin_agent.api --nvidia --port 8000`.
 
-Model construction now happens when build_app is called, not at import time. Tests inject a scripted chat model and fake HTTP results into the actual migrated worker graphs. There is no production offline-model CLI yet; offline execution is demonstrated by regression tests.
+Model construction happens when build_app is called, not at import time. Tests inject scripted chat models and fake HTTP results into the actual worker graphs. `--mock` (research CLI) and `--demo` (API) remain available for offline work.
 
 ## Optional legacy tracing and evaluation
 `uv sync --locked` installs core and dev dependencies without telemetry. `--all-extras` also installs the existing Relari/OpenInference dependencies. Interactive tracing is opt-in with --telemetry. `--eval` retains the Relari evaluation workflow and requires the telemetry extra. Imports are tested; live export/evaluation was not exercised. Evaluation scenarios now use separate thread IDs, while interactive turns retain their session history.

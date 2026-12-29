@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Dependency-free local AgentTrade browser client"
+}
